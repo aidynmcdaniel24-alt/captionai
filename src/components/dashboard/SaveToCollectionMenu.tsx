@@ -62,6 +62,7 @@ export function SaveToCollectionMenu({ captionText, platform, tone, topic }: Pro
   useEffect(() => {
     if (!open) return;
     if (collections === null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lazy-load collections when the menu opens
       void loadCollections();
     }
     function handleClickAway(event: MouseEvent) {

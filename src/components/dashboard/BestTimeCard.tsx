@@ -47,6 +47,7 @@ export function BestTimeCard({ platform, topic = "" }: { platform: string; topic
   // Optional AI refinement based on the topic.
   useEffect(() => {
     if (!trimmedTopic) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset AI note when the topic is cleared
       setAiText(null);
       setUsedAi(false);
       return;
