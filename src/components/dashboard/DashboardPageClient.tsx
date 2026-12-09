@@ -350,6 +350,8 @@ export function DashboardPageClient() {
   }, []);
 
   async function startCheckout(interval?: "month" | "year") {
+    // Ignore double-clicks / a second button while a checkout is already starting.
+    if (checkoutLoading) return;
     setCheckoutLoading(true);
     setError("");
     try {
