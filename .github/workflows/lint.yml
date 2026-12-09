@@ -33,10 +33,9 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ $code -ne 0 ]; then
-            # Surface the output as annotations (visible without signing in).
-            grep -v "^[[:space:]]*$" eslint.txt | head -n 9 | while IFS= read -r line; do
-              echo "::error title=ESLint::$line"
-            done
+            # One annotation listing every problem (annotations are visible without signing in).
+            npx eslint . -f json -o eslint.json >/dev/null 2>&1
+            node -e 'const r=require("./eslint.json");const l=[];for(const f of r)for(const m of f.messages)l.push(f.filePath.replace(process.cwd()+"/","")+":"+m.line+" "+(m.severity===2?"E":"W")+" "+(m.ruleId||"")+" "+m.message.split(String.fromCharCode(10))[0].slice(0,80));console.log("::error title=ESLint "+l.length+" problems::"+l.join("%0A"))'
           fi
           exit $code
       - name: TypeScript
