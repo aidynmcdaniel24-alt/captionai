@@ -156,8 +156,9 @@ export async function POST(req: Request) {
   const stripe = getStripe();
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!stripe || !webhookSecret) {
+    console.error("[stripe webhook] STRIPE_WEBHOOK_SECRET or STRIPE_SECRET_KEY is not set");
     return NextResponse.json(
-      { error: "Missing STRIPE_WEBHOOK_SECRET or STRIPE_SECRET_KEY." },
+      { error: "Webhook not configured." },
       { status: 500 }
     );
   }
@@ -175,7 +176,8 @@ export async function POST(req: Request) {
     event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Invalid payload";
-    return NextResponse.json({ error: `Webhook signature: ${msg}` }, { status: 400 });
+    console.warn("[stripe webhook] signature check failed:", msg);
+    return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
   }
 
   if (event.type === "checkout.session.completed") {

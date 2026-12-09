@@ -16,8 +16,8 @@ export async function GET(req: Request) {
     const count = await client.users.getCount();
     return NextResponse.json({ count: count ?? 0, ok: true });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "unknown";
+    console.error("[stats/users] failed:", e instanceof Error ? e.message : "unknown");
     // Don't 500 — landing should keep working even if Clerk hiccups.
-    return NextResponse.json({ count: 0, ok: false, error: msg });
+    return NextResponse.json({ count: 0, ok: false });
   }
 }

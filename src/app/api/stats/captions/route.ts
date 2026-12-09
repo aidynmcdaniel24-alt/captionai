@@ -18,12 +18,13 @@ export async function GET(req: Request) {
 
     if (error) {
       // Don't 500 — landing should keep working even if the table is missing.
-      return NextResponse.json({ count: 0, ok: false, error: error.message });
+      console.error("[stats/captions] count failed:", error.message);
+      return NextResponse.json({ count: 0, ok: false });
     }
 
     return NextResponse.json({ count: count ?? 0, ok: true });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "unknown";
-    return NextResponse.json({ count: 0, ok: false, error: msg });
+    console.error("[stats/captions] failed:", e instanceof Error ? e.message : "unknown");
+    return NextResponse.json({ count: 0, ok: false });
   }
 }

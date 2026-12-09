@@ -128,7 +128,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Payout table is missing. Run supabase/affiliate_payout_requests.sql in the Supabase SQL editor.",
+            "Payout requests are temporarily unavailable. Please try again later.",
         },
         { status: 500 }
       );

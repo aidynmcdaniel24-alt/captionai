@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Annual billing is not configured. Set STRIPE_PRICE_ID_ANNUAL in your environment for $79/yr checkout.",
+          "Annual billing is temporarily unavailable. Please choose monthly or try again later.",
       },
       { status: 500 }
     );
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Stripe is not configured. Add STRIPE_SECRET_KEY and STRIPE_PRICE_ID (and STRIPE_PRICE_ID_ANNUAL for $79/yr) to your environment.",
+          "Checkout is temporarily unavailable. Please try again later.",
       },
       { status: 500 }
     );

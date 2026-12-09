@@ -24,8 +24,9 @@ export async function POST(req: Request) {
 
   const stripe = getStripe();
   if (!stripe) {
+    console.error("[billing/portal] STRIPE_SECRET_KEY is not set");
     return NextResponse.json(
-      { error: "Missing STRIPE_SECRET_KEY. Add it to your environment." },
+      { error: "Billing is temporarily unavailable. Please try again later." },
       { status: 500 }
     );
   }
@@ -79,10 +80,12 @@ export async function POST(req: Request) {
   } catch (error) {
     const raw = error instanceof Error ? error.message : "";
     if (raw.toLowerCase().includes("customer portal is not enabled")) {
+      console.error(
+        "[billing/portal] Stripe Customer portal is not enabled (Dashboard → Settings → Billing → Customer portal)"
+      );
       return NextResponse.json(
         {
-          error:
-            "Enable the Customer portal in Stripe: Dashboard → Settings → Billing → Customer portal.",
+          error: "The billing portal is temporarily unavailable. Please contact support.",
         },
         { status: 500 }
       );
