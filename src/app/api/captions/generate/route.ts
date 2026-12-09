@@ -290,7 +290,7 @@ Archetype A — IN THE MIDDLE OF THE MOMENT: Drop the reader into the scene righ
 
 Archetype B — CONFESSION / CONTRARIAN ADMISSION: Open with something unexpectedly honest or against-type. Example energy: "Cold water people? Not really one of them." Then earn the rest with specifics.
 
-Archetype C — LIST OR SHARP SINGLE OBSERVATION: A tight list or one razor observation that could not be swapped to another topic. No invented statistics. Example energy: "Three things the tutorial skipped: ..."
+Archetype C — LIST OR SHARP SINGLE OBSERVATION: A tight list or one razor observation that could not be swapped to another topic. No invented statistics. Number list items as "1." "2." "3." (never number emojis like 1️⃣), each item a complete phrase. Example energy: "Three things the tutorial skipped: 1. ... 2. ... 3. ..."
 
 Archetype D — REFLECTIVE LESSON: A genuine insight from experience — NOT a generic motivational quote, NOT "the journey teaches you" fluff. Land on something specific learned, phrased like you'd tell a friend over coffee.
 
