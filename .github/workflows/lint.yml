@@ -34,7 +34,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ $code -ne 0 ]; then
             # Surface the output as annotations (visible without signing in).
-            grep -v "^s*$" eslint.txt | tail -n 40 | while IFS= read -r line; do
+            grep -v "^[[:space:]]*$" eslint.txt | head -n 9 | while IFS= read -r line; do
               echo "::error title=ESLint::$line"
             done
           fi
