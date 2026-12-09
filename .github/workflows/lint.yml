@@ -32,6 +32,12 @@ jobs:
             tail -n 120 eslint.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ $code -ne 0 ]; then
+            # Surface the output as annotations (visible without signing in).
+            grep -v "^s*$" eslint.txt | tail -n 40 | while IFS= read -r line; do
+              echo "::error title=ESLint::$line"
+            done
+          fi
           exit $code
       - name: TypeScript
         if: always()
