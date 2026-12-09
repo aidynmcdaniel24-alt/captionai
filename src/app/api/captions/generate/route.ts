@@ -140,7 +140,7 @@ const PLATFORM_PROFILES: Record<string, PlatformProfile> = {
       "Open with a small, relatable scene or moment — not with \"I\" or \"Today\". Keep it tight at 2-3 sentences with at least one concrete detail. A question or CTA is optional; when used, keep it specific to the post, not generic.",
     examples: [
       "Funny how a quiet Saturday turned into the best afternoon I've had all month. Sometimes the unplanned hours really are the best ones. What did you get up to this weekend?",
-      "Just poured our 100,000th cup of coffee this morning \u2014 still kind of in shock. Thanks for being part of it, neighbors. Who's a small business that's been part of your week lately?",
+      "Just poured the first cup of our new winter roast \u2014 still kind of in shock at how fast the line formed. Thanks for being part of it, neighbors. Who's a small business that's been part of your week lately?",
     ],
   },
   youtube: {
