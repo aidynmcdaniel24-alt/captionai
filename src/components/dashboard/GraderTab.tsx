@@ -3,7 +3,7 @@
 import { FeatureGate } from "@/components/dashboard/FeatureGate";
 import { TokenCounter } from "@/components/dashboard/TokenCounter";
 import { isAnnualPlan } from "@/lib/plan";
-import { TOKEN_COSTS, type TokenInfo } from "@/lib/tokens-shared";
+import { type TokenInfo } from "@/lib/tokens-shared";
 import { useState } from "react";
 
 const PLATFORMS = ["Instagram", "TikTok", "LinkedIn", "Twitter/X", "Facebook", "YouTube"];
@@ -74,7 +74,6 @@ export function GraderTab({
     setCompetitor(null);
     const endpoint =
       mode === "grade" ? "/api/tools/grade-caption" : "/api/tools/competitor-analyze";
-    const cost = mode === "grade" ? TOKEN_COSTS.grade : TOKEN_COSTS.competitor;
 
     try {
       const res = await fetch(endpoint, {
