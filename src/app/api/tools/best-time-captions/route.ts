@@ -70,8 +70,7 @@ function parseRecommendations(
         confidence?: unknown;
       };
       const time = String(row.time ?? "").trim();
-      const reason = String(row.reason ?? "").trim();
-      const stat = String(row.stat ?? "").trim();
+      const reason = stripUnbackedStats(String(row.reason ?? ""));
       const conf = String(row.confidence ?? "").trim();
       if (!time || time.length > 80 || !reason) return null;
       const confidence =
@@ -81,7 +80,7 @@ function parseRecommendations(
       return {
         time,
         reason,
-        stat: stat || fallback[i]?.stat || "Posts perform better in peak windows.",
+        stat: "",
         confidence,
       } satisfies BestTimeRecommendation;
     });
@@ -90,6 +89,15 @@ function parseRecommendations(
   } catch {
     return null;
   }
+}
+
+/** Drop any sentence that cites a percentage (e.g. "Posts get 38% more reach.") — we have no data behind those numbers. */
+function stripUnbackedStats(text: string): string {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((s) => !/\d+(\.\d+)?\s?%/.test(s))
+    .join(" ")
+    .trim();
 }
 
 function isRating(v: unknown): v is CaptionRatingKey {
@@ -186,8 +194,10 @@ Rules:
 - Return exactly ${items.length} objects in "recommendations", same order as captions.
 - "time": SHORT badge text, e.g. "Tuesday 8pm – 9pm" (use en-dash –).
 - "reason": ONE plain-English sentence explaining WHY this window works for this caption's topic and platform.
-- "stat": ONE short data point, e.g. "Posts get 38% more reach." — realistic percentages 25-45%.
-- "confidence": "High" for best-rated captions at peak windows, "Medium" for solid slots, "Low" for off-peak/experimental.
+- "stat": always an empty string "". Do NOT invent statistics.
+- NEVER include numbers, percentages, or claims like "X% more reach/views/engagement" anywhere. We have no data to back them.
+- In "reason", never call a caption "best-rated", "worst-rated" or "weakest". Just explain why the time slot fits the caption.
+- "confidence": "High" for strong captions at peak windows, "Medium" for solid slots, "Low" for off-peak/experimental.
 - Platform: ${platform}. Tone: ${tone}. Fine-tune using caption content.`,
           },
           {

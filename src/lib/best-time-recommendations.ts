@@ -65,49 +65,49 @@ const CATEGORY_WINDOWS: Record<
     time: "Tuesday 6am – 7am or 6pm – 8pm",
     reason:
       "Gym and fitness content performs best when people are heading to or from their workout — early morning and early evening.",
-    stat: "Fitness posts in these windows see up to 42% more saves.",
+    stat: "",
     confidence: "High",
   },
   food: {
     time: "Wednesday 11am – 1pm or 5pm – 7pm",
     reason:
       "Food content spikes around lunch and dinner prep — when people are hungry and planning what to eat.",
-    stat: "Meal-time posts get 35% more engagement than off-peak slots.",
+    stat: "",
     confidence: "High",
   },
   business: {
     time: "Tuesday – Thursday 8am – 11am",
     reason:
       "Business and LinkedIn-style content lands best mid-week mornings when professionals are in work mode.",
-    stat: "B2B posts in this window earn 31% more comments.",
+    stat: "",
     confidence: "High",
   },
   entertainment: {
     time: "Friday – Saturday 7pm – 10pm",
     reason:
       "Entertainment and TikTok-style content peaks on weekend evenings when audiences unwind and scroll for fun.",
-    stat: "Evening entertainment posts see 45% more views.",
+    stat: "",
     confidence: "High",
   },
   travel: {
     time: "Friday 6pm – 9pm or Saturday 8am – 11am",
     reason:
       "Travel content resonates Friday night (weekend planning) and Saturday morning (day-trip inspiration).",
-    stat: "Weekend travel posts get 38% more shares.",
+    stat: "",
     confidence: "High",
   },
   fashion: {
     time: "Tuesday – Thursday 6pm – 9pm",
     reason:
       "Fashion and style content performs on weekday evenings when people browse outfit ideas before going out.",
-    stat: "Evening fashion posts see 33% more saves.",
+    stat: "",
     confidence: "High",
   },
   general: {
     time: "Tuesday 8pm – 9pm",
     reason:
       "General lifestyle content peaks Tuesday evenings when audiences are most active across social platforms.",
-    stat: "Posts in this window get 28% more reach on average.",
+    stat: "",
     confidence: "Medium",
   },
 };
@@ -121,13 +121,13 @@ const PLATFORM_OVERRIDES: Record<
       time: "Wednesday 7pm – 9pm",
       reason:
         "Instagram engagement peaks weekday evenings for fashion and lifestyle content.",
-      stat: "Fashion posts get 38% more reach in this window.",
+      stat: "",
     },
     general: {
       time: "Tuesday 8pm – 9pm",
       reason:
         "Instagram engagement peaks Tuesday evenings for lifestyle content.",
-      stat: "Posts get 38% more reach.",
+      stat: "",
     },
   },
   tiktok: {
@@ -135,13 +135,13 @@ const PLATFORM_OVERRIDES: Record<
       time: "Thursday 8pm – 10pm",
       reason:
         "TikTok entertainment content spikes Thursday and weekend evenings when users binge-scroll.",
-      stat: "Evening TikToks see 52% more views.",
+      stat: "",
     },
     general: {
       time: "Tuesday 7pm – 9pm",
       reason:
         "TikTok views spike Tuesday evenings when users wind down and scroll.",
-      stat: "Posts get 41% more views.",
+      stat: "",
     },
   },
   linkedin: {
@@ -149,13 +149,13 @@ const PLATFORM_OVERRIDES: Record<
       time: "Tuesday – Thursday 8am – 11am",
       reason:
         "LinkedIn engagement peaks mid-week business hours when professionals check their feed.",
-      stat: "Posts get 29% more impressions in this window.",
+      stat: "",
     },
     general: {
       time: "Wednesday 9am – 11am",
       reason:
         "LinkedIn performs best mid-week mornings when professionals are active.",
-      stat: "Posts get 25% more engagement.",
+      stat: "",
     },
   },
 };
@@ -227,7 +227,7 @@ export function getBestTimeRecommendation(args: {
       ...rec,
       time: "Sunday 2pm – 4pm",
       reason: "Off-peak slot — good for testing without competing with peak engagement.",
-      stat: "Lower competition, useful for A/B experiments.",
+      stat: "",
       confidence: "Low",
     };
   } else if (rating === "medium") {
@@ -246,5 +246,5 @@ export function formatBestTimeBadge(rec: BestTimeRecommendation): string {
 }
 
 export function formatBestTimeTooltip(rec: BestTimeRecommendation): string {
-  return `${rec.reason} ${rec.stat} Confidence: ${rec.confidence}.`;
+  return [rec.reason, rec.stat, `Confidence: ${rec.confidence}.`].filter(Boolean).join(" ");
 }

@@ -91,7 +91,7 @@ const PLATFORM_PROFILES: Record<string, PlatformProfile> = {
     hashtags:
       "8-12 hashtags total. ABSOLUTE RULE: hashtags MUST appear on a completely separate new line at the very end of the caption, with one fully blank line (\\n\\n) between the body copy and the hashtag line. NEVER inline a hashtag inside a sentence. NEVER put a hashtag on the same line as body copy. NEVER mix hashtags into the paragraph. Format: <body copy>\\n\\n#tag1 #tag2 #tag3 ... Mix 2-3 broader reach tags with 6-9 niche tags that genuinely match the content. All lowercase, no spaces inside a tag. VERIFY SPELLING of every hashtag before returning — typos like #coldplunch instead of #coldplunge are unacceptable.",
     notes:
-      "First line must stop the scroll on its own — never start with \"I\", a time marker (\"Today\", \"Day 1\"), or a restatement of the topic. Build 3-5 sentences with at least one concrete physical or numeric detail (a sound, a time, a temperature, a specific object — not abstract feelings alone). Some captions end on a strong statement; do not force every caption to end with a question. If you use a question, make it specific to this post, not generic. No corporate buzzwords, no influencer cliches, no journey-documenting language. STRICTLY FORBIDDEN openers on Instagram (TikTok hooks): \"POV:\", \"Tell me why\", \"Not me\", \"This is your sign\", \"Stop scrolling\", \"no one talks about\", \"wait for it\", \"the way I…\", \"I was today years old\". Body copy must contain ZERO hashtags — hashtags only on the dedicated final line after a blank line. Double-check every hashtag spelling before returning (e.g. #coldplunge not #coldplunch).",
+      "First line must stop the scroll on its own — never start with \"I\", a time marker (\"Today\", \"Day 1\"), or a restatement of the topic. Build 3-5 sentences with at least one concrete physical or sensory detail (a sound, a texture, a specific object — not abstract feelings alone; never invent numbers). Some captions end on a strong statement; do not force every caption to end with a question. If you use a question, make it specific to this post, not generic. No corporate buzzwords, no influencer cliches, no journey-documenting language. STRICTLY FORBIDDEN openers on Instagram (TikTok hooks): \"POV:\", \"Tell me why\", \"Not me\", \"This is your sign\", \"Stop scrolling\", \"no one talks about\", \"wait for it\", \"the way I…\", \"I was today years old\". Body copy must contain ZERO hashtags — hashtags only on the dedicated final line after a blank line. Double-check every hashtag spelling before returning (e.g. #coldplunge not #coldplunch).",
     examples: [
       "The gasp comes before the decision every single time. Forty-eight degrees, metal tub on the porch, neighbor's dog staring through the fence like I've lost my mind. Fingers go numb somewhere around ninety seconds — that's when the panic stops being the whole story.\n\n#coldplunge #coldexposure #morningroutine #recovery #wellness #biohacking #icebath #mindovermatter #healthjourney #wimhof #coldtherapy #dailyhabit",
       "Not everyone who posts ice baths actually likes cold water. Some of us are just stubborn enough to keep showing up at 5:42am when the tub steams in the wrong direction. The shock still wins on day twelve. The difference is you stop negotiating with it mid-splash.\n\n#coldplunge #5amclub #discipline #coldwater #recoveryday #wellnessjourney #habitstacking #mentaltoughness #selfimprovement #icebath",
@@ -257,9 +257,20 @@ const FIRST_LINE_RULES = `FIRST LINE — every caption's opening line must work 
 - Platform-specific opener bans (TikTok hooks on Instagram/LinkedIn): "POV:", "Tell me why", "Not me", "This is your sign", "Stop scrolling", "no one talks about", "wait for it", "the way I…", "I was today years old".`;
 
 const CONCRETE_DETAIL_RULES = `CONCRETE DETAIL — mandatory in EVERY caption:
-Each caption must contain at least one specific, physical, or numeric detail that could NOT apply to a generic post about the same broad topic. Abstract feelings alone are not enough.
-Examples (cold plunge): the involuntary gasp, fingers numb at the 90-second mark, the 5:42am alarm, the dog watching confused, water so cold your teeth chatter before you decide to get in.
-If you cannot point to a concrete detail in a caption, add one or rewrite.`;
+Each caption must contain at least one specific, physical or sensory detail that could NOT apply to a generic post about the same broad topic. Abstract feelings alone are not enough.
+Examples (cold plunge): the involuntary gasp, numb fingertips, the dog watching confused, water so cold your teeth chatter before you decide to get in.
+If you cannot point to a concrete detail in a caption, add one or rewrite.
+
+NO INVENTED FACTS — this overrides everything else:
+- NEVER invent numbers: no temperatures, weights, prices, measurements, percentages, times of day, counts, ages, dates or statistics unless the user's topic states them.
+- NEVER invent names, awards, reviews, customer quotes, history ("since 1987") or claims about the business. Only use facts given in the topic.
+- Sensory and emotional details (sound, smell, texture, a reaction) are how you add specificity, not made-up figures.
+- Every sentence must make literal sense. No contradictions (e.g. "scorching 80°F"), no impossible details, no mixed-up metaphors. Re-read each caption as a skeptical customer before returning.`;
+
+const TONE_RULES = (tone: string) => `TONE — "${tone}" — MANDATORY FOR EVERY CAPTION:
+- Every single caption must clearly read as "${tone}". The archetypes decide the STRUCTURE; the tone decides the VOICE. Never drop the tone to fit an archetype.
+- Quick check per caption: would a reader describe it as "${tone}" without being told? If not, rewrite it.
+- Tone guide: funny = an actual joke or comic twist in every caption, not just an emoji. Professional = clear, credible, no slang, no jokes. Hype = high energy, short punchy lines. Inspirational = uplifting and earnest, no sarcasm. Warm/friendly = kind, cozy, personal. Casual = relaxed, conversational. For any other tone, follow the plain meaning of the word.`;
 
 const CTA_RULES = `QUESTIONS & CTAs:
 - Do NOT end every caption with a question — overusing generic questions ("What's your favorite way to challenge yourself?", "Who else can relate?", "Would you try this?") is an AI tell.
@@ -279,7 +290,7 @@ Archetype A — IN THE MIDDLE OF THE MOMENT: Drop the reader into the scene righ
 
 Archetype B — CONFESSION / CONTRARIAN ADMISSION: Open with something unexpectedly honest or against-type. Example energy: "Cold water people? Not really one of them." Then earn the rest with specifics.
 
-Archetype C — NUMBER, LIST, OR SHARP SINGLE OBSERVATION: One specific stat, a tight list, or one razor observation that could not be swapped to another topic. Example energy: "Ninety seconds. That's when the fingers go numb." or "Three things the tutorial skipped: ..."
+Archetype C — LIST OR SHARP SINGLE OBSERVATION: A tight list or one razor observation that could not be swapped to another topic. No invented statistics. Example energy: "Three things the tutorial skipped: ..."
 
 Archetype D — REFLECTIVE LESSON: A genuine insight from experience — NOT a generic motivational quote, NOT "the journey teaches you" fluff. Land on something specific learned, phrased like you'd tell a friend over coffee.
 
@@ -321,7 +332,7 @@ ${CONCRETE_DETAIL_RULES}
 ${CTA_RULES}
 
 - HUMAN, NOT AI: write like a real person posting from their phone. Use contractions, casual phrasing, occasional sentence fragments, real-sounding rhythm. If a line sounds like a LinkedIn marketing template or a ChatGPT journey post, rewrite it.
-- SPECIFICS OVER GENERICS: use concrete details, real numbers, names of things, sensory imagery. AVOID vague claims like "amazing", "best ever", "next level", "synergy", "elevate", "transform your life". Replace them with something only this post could say.
+- SPECIFICS OVER GENERICS: use concrete details from the topic and sensory imagery (never invented numbers or facts). AVOID vague claims like "amazing", "best ever", "next level", "synergy", "elevate", "transform your life". Replace them with something only this post could say.
 - EMOTIONAL TRUTH: each caption should make the reader feel something real or recognize themselves in it. No fake hype, no manufactured urgency, no "mix of emotions" language.
 - Match the requested TONE exactly without breaking the platform voice.
 - HASHTAGS must follow the platform's hashtag rules EXACTLY — correct spelling is mandatory (verify each tag letter-by-letter against the topic):
@@ -364,9 +375,9 @@ const PRO_AMPLIFIERS = `PRO BOOST — stronger hooks, sharper voice, more distin
 You are operating above standard quality. Each caption must use a clearly different structural archetype — not three rewordings of the same idea.
 
 Techniques to deploy (one or two per caption, not all stacked in one):
-  • OPEN LOOPS: a specific number or detail the reader has to keep reading to resolve ("90 seconds in, something shifts", "the part the tutorial skipped").
-  • SOCIAL PROOF baked in: small, believable specifics ("our 100,000th cup", "after 11 months testing this", "a regular told me…"). Never round, made-up numbers.
-  • CONTRAST and PARADOX: "The expensive gear didn't matter. The 5:42am alarm did."
+  • OPEN LOOPS: a detail the reader has to keep reading to resolve ("the part the tutorial skipped").
+  • SOCIAL PROOF only from facts in the topic. Never invent numbers, customers or quotes.
+  • CONTRAST and PARADOX: "The expensive gear didn't matter. Showing up did."
   • SENSORY ANCHORS: smells, sounds, weather, time-of-day, physical sensations. Pull the reader into a scene.
   • NICHE FLUENCY: vocabulary a real insider in this niche would use, not outsider-sounding words.
   • HASHTAG LADDER: mix 1-2 broad reach tags with mid-size and niche specialist tags. Every tag must be spelled correctly.
@@ -377,7 +388,7 @@ Tone: confident insider who knows the niche cold. Distinct archetypes matter mor
 const ELITE_AMPLIFIERS = `ELITE MODE — genuinely specific, screenshot-worthy writing (Annual / top tier):
 Everything in PRO BOOST applies, plus:
   • EVERY caption must stand alone as post-worthy — specific enough to screenshot, natural enough to post from a phone without editing.
-  • MASTER-LEVEL HOOKS: the first line stops the scroll on its own — sensory, contrarian, or numeric — with a concrete detail in the first two sentences, never abstract setup.
+  • MASTER-LEVEL HOOKS: the first line stops the scroll on its own — sensory or contrarian — with a concrete detail in the first two sentences, never abstract setup.
   • STRUCTURAL ROTATION: use a different copywriting shape per caption — mid-action scene, confession, numbered observation, reflective lesson. Never repeat a framework twice in the same batch.
   • NICHE-SPECIFIC LANGUAGE: exact vocabulary, references, and in-jokes a true insider would use. An outsider should feel they're reading someone who lives in this world.
   • EMOTIONAL PRECISION: target a specific, nameable emotion per caption (stubborn pride, disbelief, relief, dry humor) rather than generic "inspiration".
@@ -431,6 +442,8 @@ REQUEST
 PLATFORM BRIEFING for ${platform} (these constraints are non-negotiable)
 ${briefing}
 
+${TONE_RULES(tone)}
+
 ${FORMATTING_RULES}
 
 ${QUALITY_RULES}
@@ -451,7 +464,7 @@ MANDATORY SELF-CHECK — run this on EVERY caption before returning JSON. If any
   1. STRUCTURAL VARIETY: Are all ${count} captions structurally different? Do any two share an opener, skeleton, or the forbidden "starting X → nervous/excited → benefits → question" pattern? If yes, rewrite.
   2. BANNED PHRASES: Scan every line against the BANNED PHRASES list. If any appear (or close paraphrases), rewrite that line.
   3. INSTAGRAM (when platform is Instagram): Are ALL hashtags on their own line after a blank line (\\n\\n), with ZERO hashtags inside body copy? Is every hashtag spelled correctly letter-by-letter?
-  4. CONCRETE DETAIL: Does each caption contain at least one specific physical or numeric detail that could not apply to a generic post?
+  4. CONCRETE DETAIL: Does each caption contain at least one specific physical or sensory detail that could not apply to a generic post, with NO invented numbers or facts? Does every caption clearly match the requested tone?
   5. FIRST LINE: Does each opening line work as a standalone scroll-stopper — NOT starting with "I"/"I'm", NOT a time marker ("Today", "Day 1"), NOT a restatement of the topic?
   6. HUMAN VOICE: Would a real person actually post this from their phone? Not overwritten, not hypey, not every caption ending in the same generic question?
   7. PLATFORM FORMAT: Does each caption match ${platform} length, hashtag count, and formatting rules exactly? (TikTok: max 3 lines + 3-5 hashtags. Instagram: 3-5 body sentences + blank line + 8-12 hashtags on own line. LinkedIn: 3-5 short paragraphs with blank lines between, max 2 hashtags, no TikTok openers, no markdown. Twitter/X: ≤280 chars total, witty/contrarian, max 1 hashtag. Facebook: 2-3 sentences, 0-3 hashtags.)

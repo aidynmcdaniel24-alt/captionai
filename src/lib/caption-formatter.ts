@@ -413,7 +413,9 @@ export function polishCaption(raw: string): string {
   next = normalizeTimeFormats(next);
 
   // Final whitespace sweep.
-  next = next.replace(/[ \t]{2,}/g, " ").trim();
+  next = next.replace(/[ \t]{2,}/g, " ");
+  // Emoji handling above can leave "fire 🔥 , then" — no space before , . ! ? ; :
+  next = next.replace(/[ \t]+([,.!?;:])/g, "$1").trim();
 
   text = tailHashtags ? `${next}\n\n${tailHashtags}` : next;
   return text;
