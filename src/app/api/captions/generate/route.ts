@@ -19,7 +19,7 @@ import {
 import { maybeSendHighScoreEmail } from "@/lib/score-notifications";
 import {
   RATE_LIMITS,
-  rateLimitByUser,
+  rateLimitByUserDurable,
   requireUser,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
@@ -700,7 +700,7 @@ export async function POST(req: Request) {
   if (!authResult.ok) return authResult.response;
   const { userId } = authResult;
 
-  const rateLimited = rateLimitByUser(
+  const rateLimited = await rateLimitByUserDurable(
     userId,
     "captions:generate",
     RATE_LIMITS.captionGenerate,

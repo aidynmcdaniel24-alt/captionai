@@ -7,7 +7,7 @@ import { extractJsonPayload } from "@/lib/groq-json";
 import { withGroqRetry } from "@/lib/groq-retry";
 import {
   RATE_LIMITS,
-  rateLimitByUser,
+  rateLimitByUserDurable,
   requireUser,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   if (!authResult.ok) return authResult.response;
   const { userId } = authResult;
 
-  const rateLimited = rateLimitByUser(userId, "tools:best-time", RATE_LIMITS.captionGenerate);
+  const rateLimited = await rateLimitByUserDurable(userId, "tools:best-time", RATE_LIMITS.captionGenerate);
   if (rateLimited) return rateLimited;
 
   const bodyResult = await readJsonWithLimit<Record<string, unknown>>(

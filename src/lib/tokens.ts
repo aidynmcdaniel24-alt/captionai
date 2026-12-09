@@ -15,7 +15,7 @@ import {
  * a daily allowance shared across every AI-powered tool:
  *   - Free   : 200 tokens/day
  *   - Pro    : 1000 tokens/day
- *   - Annual : unlimited (no daily cap)
+ *   - Annual : 5000 tokens/day (fair-use cap)
  * Admin accounts always bypass the cap regardless of plan.
  *
  * The `usage` table's `count` column is reused as "tokens spent today".
@@ -39,11 +39,6 @@ export type TokenCostKey = keyof typeof TOKEN_COSTS;
 
 export function todayDateString(): string {
   return new Date().toISOString().split("T")[0]!;
-}
-
-/** Plans with unlimited tokens (no daily cap). Only Annual qualifies now. */
-function planHasUnlimitedTokens(plan: Plan): boolean {
-  return plan === "annual";
 }
 
 export async function getPlan(userId: string): Promise<Plan> {
@@ -143,36 +138,47 @@ export async function spendTokens(
   const plan = await getPlan(userId);
   const date = todayDateString();
 
-  const { data: usageRow, error: readErr } = await supabaseServer
-    .from("usage")
-    .select("count")
-    .eq("user_id", userId)
-    .eq("date", date)
-    .maybeSingle();
+  const limit = dailyTokenLimitForPlan(plan);
 
-  if (readErr) {
-    await logAdminEvent("error", "tokens read failed", {
+  // Check-and-spend in ONE database statement (see spend_tokens in
+  // supabase/rate_limits_and_atomic_tokens.sql). The old read-then-write let
+  // two simultaneous requests both pass the limit check.
+  const { data: newCount, error: spendErr } = await supabaseServer.rpc("spend_tokens", {
+    p_user_id: userId,
+    p_date: date,
+    p_cost: cost,
+    p_limit: limit,
+  });
+
+  if (spendErr) {
+    console.error("[tokens] spend_tokens failed:", spendErr.message);
+    await logAdminEvent("error", "tokens write failed", {
       userId,
       scope,
-      details: readErr.message,
+      details: spendErr.message,
     });
     return {
       ok: false,
       response: NextResponse.json(
         {
-          error: "Could not read your token balance. Please try again in a moment.",
-          stage: "tokens-read",
-          details: safeErrorMessage(readErr, "Token lookup failed."),
+          error: "Could not update your token balance. Please try again in a moment.",
+          stage: "tokens-write",
+          details: safeErrorMessage(spendErr, "Token update failed."),
         },
         { status: 500 }
       ),
     };
   }
 
-  const tokensUsedBefore = Math.max(0, usageRow?.count ?? 0);
-
-  const limit = planHasUnlimitedTokens(plan) ? null : dailyTokenLimitForPlan(plan);
-  if (limit !== null && tokensUsedBefore + cost > limit) {
+  if (newCount === null || newCount === undefined) {
+    // Over the daily limit — nothing was spent. Read the balance for the paywall UI.
+    const { data: usageRow } = await supabaseServer
+      .from("usage")
+      .select("count")
+      .eq("user_id", userId)
+      .eq("date", date)
+      .maybeSingle();
+    const tokensUsedNow = Math.max(0, usageRow?.count ?? 0);
     return {
       ok: false,
       response: NextResponse.json(
@@ -181,9 +187,9 @@ export async function spendTokens(
           paywall: true,
           plan,
           cost,
-          tokensUsed: tokensUsedBefore,
+          tokensUsed: tokensUsedNow,
           tokensLimit: limit,
-          tokensRemaining: Math.max(0, limit - tokensUsedBefore),
+          tokensRemaining: limit === null ? null : Math.max(0, limit - tokensUsedNow),
           resetAt: nextResetIso(),
         },
         { status: 402 }
@@ -191,36 +197,8 @@ export async function spendTokens(
     };
   }
 
-  const tokensUsedAfter = tokensUsedBefore + cost;
-  const { error: writeErr } = await supabaseServer.from("usage").upsert(
-    {
-      user_id: userId,
-      date,
-      count: tokensUsedAfter,
-    },
-    { onConflict: "user_id,date" }
-  );
-
-  if (writeErr) {
-    await logAdminEvent("error", "tokens write failed", {
-      userId,
-      scope,
-      details: writeErr.message,
-    });
-    return {
-      ok: false,
-      response: NextResponse.json(
-        {
-          error: "Could not update your token balance. Please try again in a moment.",
-          stage: "tokens-write",
-          details: safeErrorMessage(writeErr, "Token update failed."),
-        },
-        { status: 500 }
-      ),
-    };
-  }
-
-  const tokensLimit = planHasUnlimitedTokens(plan) ? null : dailyTokenLimitForPlan(plan);
+  const tokensUsedAfter = Math.max(0, Number(newCount) || 0);
+  const tokensLimit = limit;
   const tokensRemaining =
     tokensLimit === null ? null : Math.max(0, tokensLimit - tokensUsedAfter);
 

@@ -6,6 +6,8 @@
 
 export const FREE_DAILY_TOKENS = 200;
 export const PRO_DAILY_TOKENS = 1000;
+/** Annual fair-use cap (tokens/day). Was unlimited; capped to stop runaway AI costs. */
+export const ANNUAL_DAILY_TOKENS = 5000;
 
 /** Free-plan low-balance warning threshold (tokens remaining). */
 export const LOW_TOKEN_WARNING_THRESHOLD = 50;
@@ -15,11 +17,11 @@ export const PRO_LOW_TOKEN_WARNING_THRESHOLD = 200;
 export type PlanName = "free" | "pro" | "annual";
 
 /**
- * Daily token cap for a plan. Annual is uncapped (returns `null`). Admin
+ * Daily token cap for a plan. Annual has a high fair-use cap. Admin
  * overrides are handled separately at the call site via `hasUnlimitedTokens`.
  */
 export function dailyTokenLimitForPlan(plan: PlanName | null | undefined): number | null {
-  if (plan === "annual") return null;
+  if (plan === "annual") return ANNUAL_DAILY_TOKENS;
   if (plan === "pro") return PRO_DAILY_TOKENS;
   return FREE_DAILY_TOKENS;
 }

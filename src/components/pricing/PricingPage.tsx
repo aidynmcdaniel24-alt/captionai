@@ -48,7 +48,7 @@ const PLANS: {
     name: "Pro annual",
     price: "$79",
     period: "/year",
-    blurb: "Unlimited tokens. Best value — save ~27% vs. monthly.",
+    blurb: "5,000 tokens a day. Best value — save ~27% vs. monthly.",
     ctaSignedOut: { label: "Get started", href: "/sign-up" },
     ctaSignedIn: { label: "Upgrade annual", href: "/upgrade?billing=annual" },
     accent: "border-emerald-300/60 dark:border-emerald-500/30",
@@ -63,7 +63,7 @@ type FeatureRow = {
 };
 
 const FEATURES: FeatureRow[] = [
-  { label: "Daily tokens", free: "200 / day", monthly: "1,000 / day", annual: "Unlimited" },
+  { label: "Daily tokens", free: "200 / day", monthly: "1,000 / day", annual: "5,000 / day" },
   { label: "Caption options per generation", free: "3", monthly: "5", annual: "7" },
   { label: "Caption quality tier", free: "Standard", monthly: "Pro Boost", annual: "Elite" },
   { label: "All platforms (IG, TikTok, LinkedIn, X, FB…)", free: true, monthly: true, annual: true },
@@ -91,7 +91,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What's the difference between monthly and annual?",
-    a: "Pro monthly is $9/month and gives you 1,000 tokens per day plus all Pro tools. Pro annual is $79/year (about $6.58/month) and adds truly unlimited tokens — no daily cap — plus the Annual-only tools.",
+    a: "Pro monthly is $9/month and gives you 1,000 tokens per day plus all Pro tools. Pro annual is $79/year (about $6.58/month) and raises the limit to 5,000 tokens per day, plus the Annual-only tools.",
   },
   {
     q: "Can I cancel anytime?",
@@ -287,7 +287,7 @@ export function PricingPage() {
               </h2>
               <p className="mt-3 text-base text-zinc-600 dark:text-zinc-400">
                 Everything on Free is also on Pro — Pro raises your daily tokens to 1,000 and
-                unlocks the advanced tools. Annual makes tokens truly unlimited.
+                unlocks the advanced tools. Annual raises it to 5,000 tokens a day.
               </p>
             </motion.div>
 

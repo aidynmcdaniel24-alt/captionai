@@ -8,7 +8,7 @@ import { HUMAN_VOICE_RULES, limitExclamations } from "@/lib/human-voice";
 import { isProPlan } from "@/lib/plan";
 import {
   RATE_LIMITS,
-  rateLimitByUser,
+  rateLimitByUserDurable,
   requireUser,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   if (!authResult.ok) return authResult.response;
   const { userId } = authResult;
 
-  const rateLimited = rateLimitByUser(userId, "tools:rewrite", RATE_LIMITS.captionGenerate);
+  const rateLimited = await rateLimitByUserDurable(userId, "tools:rewrite", RATE_LIMITS.captionGenerate);
   if (rateLimited) return rateLimited;
 
   const plan = await getPlan(userId);

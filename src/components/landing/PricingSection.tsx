@@ -19,7 +19,7 @@ export function PricingSection() {
         >
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">Simple pricing</h2>
           <p className="mt-3 text-base text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
-            Start free with 200 tokens a day. Upgrade for 1,000 a day on Pro, or unlimited on Annual.
+            Start free with 200 tokens a day. Upgrade for 1,000 a day on Pro, or 5,000 a day on Annual.
           </p>
           <div className="mt-5 flex justify-center">
             <MoneyBackBadge />
@@ -143,12 +143,12 @@ export function PricingSection() {
               $79<span className="text-lg font-normal text-zinc-500 dark:text-zinc-400">/year</span>
             </p>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-              Unlimited tokens. Best value for daily creators.
+              5,000 tokens a day. Best value for daily creators.
             </p>
             <ul className="mt-8 flex flex-1 flex-col gap-4 text-sm text-zinc-800 dark:text-zinc-200">
               <li className="flex gap-3">
                 <span className="text-emerald-600 dark:text-emerald-400">✓</span>
-                <span>Unlimited tokens — no daily cap</span>
+                <span>5,000 tokens a day — 5× Pro</span>
               </li>
               <li className="flex gap-3">
                 <span className="text-emerald-600 dark:text-emerald-400">✓</span>

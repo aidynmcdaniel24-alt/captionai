@@ -132,3 +132,60 @@ export function enforceRateLimit(
   }
   return null;
 }
+
+/**
+ * Durable version of `enforceRateLimit`: the counter lives in Postgres
+ * (`rate_limit_hit` RPC), so limits survive Vercel cold starts and are shared
+ * across every serverless instance. Use it for the expensive AI routes.
+ *
+ * If the database call fails we fall back to the in-memory limiter rather
+ * than blocking the user (fail-open to the old behavior, logged).
+ */
+export async function enforceDurableRateLimit(
+  scope: string,
+  identifier: string,
+  options: RateLimitOptions,
+  message?: string
+): Promise<NextResponse | null> {
+  const key = `${scope}:${identifier}`;
+  try {
+    const { supabaseServer } = await import("@/lib/supabase/server");
+    const { data, error } = await supabaseServer.rpc("rate_limit_hit", {
+      p_key: key,
+      p_window_seconds: Math.max(1, Math.round(options.windowMs / 1000)),
+      p_max: options.max,
+    });
+    if (error) throw error;
+    const row = (Array.isArray(data) ? data[0] : data) as
+      | { allowed?: boolean; retry_after?: number }
+      | null
+      | undefined;
+    if (!row || typeof row.allowed !== "boolean") {
+      throw new Error("rate_limit_hit returned no row");
+    }
+    if (row.allowed) return null;
+
+    const retryAfter = Math.max(1, Number(row.retry_after) || 1);
+    logAdminEventAsync("warn", ADMIN_EVENTS.RATE_LIMIT_HIT, {
+      route: scope,
+      identifier,
+      retryAfter,
+      durable: true,
+    });
+    return rateLimitResponse(
+      {
+        ok: false,
+        remaining: 0,
+        resetAt: Date.now() + retryAfter * 1000,
+        retryAfter,
+      },
+      message
+    );
+  } catch (err) {
+    console.warn(
+      "[rate-limit] durable limiter unavailable, using in-memory fallback:",
+      err instanceof Error ? err.message : String(err)
+    );
+    return enforceRateLimit(scope, identifier, options, message);
+  }
+}

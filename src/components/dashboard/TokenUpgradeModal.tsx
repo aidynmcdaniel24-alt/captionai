@@ -25,7 +25,7 @@ const PRO_BENEFITS: { icon: string; label: string }[] = [
 ];
 
 const ANNUAL_BENEFITS: { icon: string; label: string }[] = [
-  { icon: "♾️", label: "Truly unlimited tokens — never hit a daily cap" },
+  { icon: "⚡", label: "5,000 tokens a day — 5× Pro" },
   { icon: "👑", label: "Elite quality — 7 caption options per generation" },
   { icon: "🏷️", label: "Hashtag Analyzer with full strategy" },
   { icon: "📝", label: "Caption Grader + Competitor Analyzer" },
@@ -49,7 +49,7 @@ function formatCountdown(targetIso: string | null | undefined, nowMs: number): s
 /**
  * Premium-feeling upgrade popup shown the moment a user runs out of daily
  * tokens. Free users (200/day) get a Pro upsell; Pro users (1,000/day) get
- * an Annual upsell for truly unlimited tokens. Intercepts EVERY feature so
+ * an Annual upsell (5,000/day). Annual users just see when tokens reset. Intercepts EVERY feature so
  * it is the single touchpoint between hitting a wall and converting.
  */
 export function TokenUpgradeModal({
@@ -83,16 +83,21 @@ export function TokenUpgradeModal({
 
   const countdown = formatCountdown(resetAt ?? null, now);
 
-  // Pro users have hit their 1,000-token cap → upsell Annual (unlimited).
+  // Pro users hit their 1,000-token cap → upsell Annual (5,000/day). Annual → no upsell.
   // Everyone else (free) → upsell Pro.
   const isProUser = plan === "pro";
-  const benefits = isProUser ? ANNUAL_BENEFITS : PRO_BENEFITS;
-  const pillLabel = isProUser ? "Upgrade to Annual" : "Upgrade to Pro";
-  const heading = isProUser
+  const isAnnualUser = plan === "annual";
+  const benefits = isAnnualUser ? [] : isProUser ? ANNUAL_BENEFITS : PRO_BENEFITS;
+  const pillLabel = isAnnualUser ? "Daily limit reached" : isProUser ? "Upgrade to Annual" : "Upgrade to Pro";
+  const heading = isAnnualUser
+    ? "You've used all 5,000 tokens today"
+    : isProUser
     ? "You've used all 1,000 tokens today! 🚀"
     : "You've used all your tokens for today! 🎉";
-  const defaultMessage = isProUser
-    ? "You've hit your 1,000 daily tokens on Pro. Upgrade to Annual for unlimited tokens and never hit a limit again."
+  const defaultMessage = isAnnualUser
+    ? "Annual includes 5,000 tokens a day. Your tokens reset at midnight UTC."
+    : isProUser
+    ? "You've hit your 1,000 daily tokens on Pro. Upgrade to Annual for 5,000 tokens a day."
     : "Free plan gives you 200 tokens daily. Keep the momentum going — unlock 1,000 daily tokens, analytics, image-to-caption, and more with Pro.";
 
   return (
@@ -164,7 +169,7 @@ export function TokenUpgradeModal({
           </ul>
 
           <div className="mt-6 flex flex-col gap-2 sm:gap-3">
-            {isProUser ? (
+            {isAnnualUser ? null : isProUser ? (
               <>
                 <button
                   type="button"
@@ -175,7 +180,7 @@ export function TokenUpgradeModal({
                   {upgrading ? "Opening Stripe…" : "Upgrade to Annual — $79/year"}
                 </button>
                 <p className="text-center text-xs font-medium text-emerald-200/80">
-                  Unlimited tokens · best value (~27% off monthly)
+                  5,000 tokens/day · best value (~27% off monthly)
                 </p>
               </>
             ) : (
@@ -194,7 +199,7 @@ export function TokenUpgradeModal({
                   onClick={() => onUpgrade("year")}
                   className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-purple-300/40 bg-white/5 px-6 py-2.5 text-sm font-semibold text-purple-100 transition hover:bg-white/10 disabled:opacity-60"
                 >
-                  Or go Annual — $79/year (unlimited tokens)
+                  Or go Annual — $79/year (5,000 tokens/day)
                 </button>
               </>
             )}
