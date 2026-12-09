@@ -178,6 +178,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Webhook signature: ${msg}` }, { status: 400 });
   }
 
+  // Stripe delivers events at-least-once and retries on errors, so the same
+  // event can arrive twice. Claim the event id first; a repeat is a no-op.
+  const claim = await claimStripeEvent(event);
+  if (claim === "duplicate") {
+    return NextResponse.json({ received: true, duplicate: true });
+  }
+
+  const errorResponse = await (async (): Promise<NextResponse | null> => {
+
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     const userId = clerkUserIdFromCheckoutSession(session);
@@ -245,11 +254,28 @@ export async function POST(req: Request) {
   }
 
   if (event.type === "customer.subscription.updated") {
-    const sub = event.data.object as Stripe.Subscription;
+    const payloadSub = event.data.object as Stripe.Subscription;
+    // Events can arrive out of order (an old "active" after a newer "canceled").
+    // Always act on the subscription's CURRENT state from Stripe, not the payload.
+    let sub = payloadSub;
+    try {
+      sub = await stripe.subscriptions.retrieve(payloadSub.id);
+    } catch (e) {
+      console.warn(
+        "[stripe webhook] subscription.updated retrieve failed, using payload:",
+        e instanceof Error ? e.message : "unknown"
+      );
+    }
     const userId = await resolveUserIdFromSubscription(sub);
     if (userId) {
       const cid = typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null;
       const isActive = sub.status === "active" || sub.status === "trialing";
+      // past_due = a renewal payment failed and Stripe is retrying (Smart Retries).
+      // We deliberately KEEP Pro access during retries; Stripe moves the sub to
+      // "unpaid" or "canceled" (handled below / subscription.deleted) if they all fail.
+      if (sub.status === "past_due") {
+        console.info("[stripe webhook] subscription past_due, keeping plan", { userId, subId: sub.id });
+      }
       const isCanceledOrUnpaid =
         sub.status === "canceled" || sub.status === "unpaid" || sub.status === "incomplete_expired";
 
@@ -271,8 +297,14 @@ export async function POST(req: Request) {
     const invoice = event.data.object as Stripe.Invoice & {
       subscription?: string | Stripe.Subscription | null;
     };
-    const subRef = invoice.subscription;
+    // API 2025-03+ moved the subscription to invoice.parent.subscription_details.
+    // Older webhook API versions still send invoice.subscription — support both.
+    const subRef =
+      invoice.parent?.subscription_details?.subscription ?? invoice.subscription ?? null;
     const subId = typeof subRef === "string" ? subRef : subRef?.id ?? null;
+    if (!subId) {
+      console.warn("[stripe webhook] invoice.paid without a subscription", { invoiceId: invoice.id });
+    }
     if (subId) {
       try {
         const sub = await stripe.subscriptions.retrieve(subId);
@@ -291,5 +323,35 @@ export async function POST(req: Request) {
     }
   }
 
+    return null;
+  })();
+
+  if (errorResponse) {
+    // Let Stripe's retry process this event again.
+    if (claim === "claimed") await releaseStripeEvent(event.id);
+    return errorResponse;
+  }
   return NextResponse.json({ received: true });
+}
+
+type ClaimResult = "claimed" | "duplicate" | "unavailable";
+
+/** Record the event id; "duplicate" if we've already processed it. */
+async function claimStripeEvent(event: Stripe.Event): Promise<ClaimResult> {
+  const { error } = await supabaseServer
+    .from("stripe_webhook_events")
+    .insert({ id: event.id, type: event.type, livemode: event.livemode });
+  if (!error) return "claimed";
+  if (error.code === "23505") {
+    console.info("[stripe webhook] duplicate event skipped", { id: event.id, type: event.type });
+    return "duplicate";
+  }
+  // Table missing or DB hiccup: process anyway (handlers are idempotent-ish), but log it.
+  console.warn("[stripe webhook] could not record event id:", error.message);
+  return "unavailable";
+}
+
+async function releaseStripeEvent(eventId: string) {
+  const { error } = await supabaseServer.from("stripe_webhook_events").delete().eq("id", eventId);
+  if (error) console.warn("[stripe webhook] could not release event id:", error.message);
 }
