@@ -20,7 +20,31 @@ jobs:
           cache: npm
       - run: npm ci
       - name: ESLint
-        run: npx eslint . --max-warnings=0 --format stylish
+        shell: bash
+        run: |
+          set +e
+          npx eslint . --max-warnings=0 --format stylish > eslint.txt 2>&1
+          code=$?
+          cat eslint.txt
+          {
+            echo "### ESLint (exit $code)"
+            echo '```'
+            tail -n 120 eslint.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
       - name: TypeScript
         if: always()
-        run: npx tsc --noEmit
+        shell: bash
+        run: |
+          set +e
+          npx tsc --noEmit > tsc.txt 2>&1
+          code=$?
+          cat tsc.txt
+          {
+            echo "### TypeScript (exit $code)"
+            echo '```'
+            tail -n 80 tsc.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
