@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { logAdminEvent } from "@/lib/admin-log";
 import { polishCaptions } from "@/lib/caption-formatter";
+import { findCaptionIssues, issueScore, issuesFeedback } from "@/lib/caption-quality";
 import { guardTopic } from "@/lib/content-moderation";
 import {
   computeCaptionScores,
@@ -120,7 +121,7 @@ const PLATFORM_PROFILES: Record<string, PlatformProfile> = {
     hashtags:
       "MAXIMUM 2 hashtags. Industry-relevant, CamelCase or lowercase. Often best to skip hashtags entirely. NEVER more than 2. Hashtags go on the final line, plain text, no markdown around them.",
     notes:
-      "Open with a contrarian truth, a specific number, or a vulnerable moment \u2014 NEVER a TikTok / short-form opener. First line must not start with \"I\", a time marker, or a topic restatement. STRICTLY FORBIDDEN openers on LinkedIn: \"POV:\", \"Tell me why\", \"Not me\", \"This is your sign\", \"no one talks about\", \"wait for it\", \"the way I\u2026\", \"stop scrolling\", \"I was today years old\". Build a tiny narrative across professional paragraphs with at least one concrete detail per post. Land on a clear, useful lesson — not a generic motivational quote. Some posts end on a strong statement; questions are optional and must be specific when used. Output must be plain prose paragraphs only \u2014 no markdown characters anywhere.",
+      "Open with a contrarian truth or a vulnerable moment \u2014 NEVER a TikTok / short-form opener. First line must not start with \"I\", a time marker, or a topic restatement. STRICTLY FORBIDDEN openers on LinkedIn: \"POV:\", \"Tell me why\", \"Not me\", \"This is your sign\", \"no one talks about\", \"wait for it\", \"the way I\u2026\", \"stop scrolling\", \"I was today years old\". Build a tiny narrative across professional paragraphs with at least one concrete detail per post. Land on a clear, useful lesson — not a generic motivational quote. Some posts end on a strong statement; questions are optional and must be specific when used. Output must be plain prose paragraphs only \u2014 no markdown characters anywhere.",
     examples: [
       "I used to spend 30 minutes writing one caption.\n\nNow it takes 10 seconds.\n\nThe lesson? Work smarter, not harder. The tools changed, but more importantly, the way I think about my time changed.\n\nWe romanticize the grind. We rarely audit what the grind is actually for.\n\nWhat tools have changed how you work?",
       "Three years ago I quit a six-figure engineering job to open a coffee shop.\n\nLast Tuesday a customer cried at the bar because the espresso reminded her of her father.\n\nThe spreadsheet measures revenue. The relationships measure why we're really here.\n\nMost businesses get this backwards.\n\nWhat's the most unexpected metric your work actually changes?",
@@ -253,7 +254,7 @@ const FIRST_LINE_RULES = `FIRST LINE — every caption's opening line must work 
 - FORBIDDEN: starting with "I", "I'm", "I've", "My", or "We".
 - FORBIDDEN: starting with a time marker ("Today", "Thirty days", "Day 1", "This morning", "Day one").
 - FORBIDDEN: restating the topic as the opener ("Cold plunging is...", "Starting my cold plunge challenge").
-- GOOD: sensory punch, contrarian line, specific number, unexpected image, mid-action scene, sharp observation.
+- GOOD: sensory punch, contrarian line, unexpected image, mid-action scene, sharp observation.
 - Platform-specific opener bans (TikTok hooks on Instagram/LinkedIn): "POV:", "Tell me why", "Not me", "This is your sign", "Stop scrolling", "no one talks about", "wait for it", "the way I…", "I was today years old".`;
 
 const CONCRETE_DETAIL_RULES = `CONCRETE DETAIL — mandatory in EVERY caption:
@@ -638,12 +639,24 @@ async function fetchCaptionsFromGroq(
   plan: Plan,
   count: number,
   brandVoiceBlock: string | null,
-  attempt: number
+  attempt: number,
+  feedback?: string
 ): Promise<string> {
   const strict = attempt > 0;
   const isElite = plan === "annual";
   const isPro = plan === "pro" || isElite;
-  const temperature = strict ? 0.5 : isElite ? 0.97 : isPro ? 0.95 : 0.85;
+  // Lower than before (0.85–0.97): high values produced nonsense lines and
+  // invented facts. Still varied enough for distinct archetypes.
+  const temperature = strict ? 0.5 : isElite ? 0.85 : isPro ? 0.8 : 0.75;
+  const prompt = buildPrompt({
+    topic,
+    platform,
+    tone,
+    language,
+    plan,
+    count,
+    brandVoiceBlock,
+  });
   const completion = await withGroqRetry(() =>
     groq.chat.completions.create({
       ...groqChatParams(),
@@ -656,15 +669,7 @@ async function fetchCaptionsFromGroq(
         },
         {
           role: "user",
-          content: buildPrompt({
-            topic,
-            platform,
-            tone,
-            language,
-            plan,
-            count,
-            brandVoiceBlock,
-          }),
+          content: feedback ? `${prompt}\n\n${feedback}` : prompt,
         },
       ],
     })
@@ -683,6 +688,7 @@ async function generateParsedCaptions(
   brandVoiceBlock: string | null,
   userId: string
 ): Promise<ParsedCaptionResponse | null> {
+  let first: ParsedCaptionResponse | null = null;
   for (let attempt = 0; attempt < PARSE_RETRY_ATTEMPTS; attempt++) {
     const content = await fetchCaptionsFromGroq(
       groq,
@@ -697,7 +703,8 @@ async function generateParsedCaptions(
     );
     const parsed = parseCaptionModelJson(content, count);
     if (parsed) {
-      return parsed;
+      first = parsed;
+      break;
     }
     await logAdminEvent("warn", "groq parse captions invalid JSON", {
       userId,
@@ -705,7 +712,44 @@ async function generateParsedCaptions(
       preview: content.slice(0, 200),
     });
   }
-  return null;
+  if (!first) return null;
+
+  // Quality gate: invented numbers, banned clichés, wrong hashtag count,
+  // duplicate openers. One repair attempt with the exact problems listed;
+  // keep whichever batch has fewer problems.
+  const firstIssues = findCaptionIssues(first.captions, topic, platform);
+  if (firstIssues.length === 0) return first;
+
+  try {
+    const retryContent = await fetchCaptionsFromGroq(
+      groq,
+      topic,
+      platform,
+      tone,
+      language,
+      plan,
+      count,
+      brandVoiceBlock,
+      0,
+      issuesFeedback(firstIssues)
+    );
+    const retry = parseCaptionModelJson(retryContent, count);
+    if (!retry) return first;
+    const retryIssues = findCaptionIssues(retry.captions, topic, platform);
+    const useRetry = issueScore(retryIssues) < issueScore(firstIssues);
+    console.info("[captions/generate] quality repair", {
+      before: issueScore(firstIssues),
+      after: issueScore(retryIssues),
+      used: useRetry ? "retry" : "first",
+    });
+    return useRetry ? retry : first;
+  } catch (e) {
+    console.warn(
+      "[captions/generate] quality repair failed, keeping first batch:",
+      e instanceof Error ? e.message : "unknown"
+    );
+    return first;
+  }
 }
 
 export async function POST(req: Request) {
