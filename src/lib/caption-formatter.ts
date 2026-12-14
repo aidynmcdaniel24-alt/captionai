@@ -132,6 +132,8 @@ function normalizeWhitespaceAndUnicode(input: string): string {
   text = text.replace(/\s*\u2014\s*/g, " — ");
   text = text.replace(/\s+-\s+/g, " — ");
   text = text.replace(/\s*\u2013\s*/g, " — ");
+  // Keycap number emoji ("1️⃣") → "1." so numbered lists survive every client.
+  text = text.replace(/(\d)️?⃣/g, "$1.");
   // Ellipsis character → three dots so length math stays predictable.
   text = text.replace(/\u2026/g, "...");
   // Collapse runs of 4+ dots down to "..." but leave "..." and ".." alone.
@@ -324,6 +326,10 @@ function ensureTerminalPunctuationOnBody(body: string): string {
     const trimmed = para.trimEnd();
     if (!trimmed) return trimmed;
     const lastChar = trimmed.slice(-1);
+    // Inline hashtags at the end (TikTok style): never add "." after "#tag".
+    if (/#[\p{L}\p{N}_]+$/u.test(trimmed)) {
+      return trimmed;
+    }
     if (
       lastChar === "." ||
       lastChar === "!" ||
@@ -413,7 +419,9 @@ export function polishCaption(raw: string): string {
   next = normalizeTimeFormats(next);
 
   // Final whitespace sweep.
-  next = next.replace(/[ \t]{2,}/g, " ").trim();
+  next = next.replace(/[ \t]{2,}/g, " ");
+  // Emoji handling above can leave "fire 🔥 , then" — no space before , . ! ? ; :
+  next = next.replace(/[ \t]+([,.!?;:])/g, "$1").trim();
 
   text = tailHashtags ? `${next}\n\n${tailHashtags}` : next;
   return text;

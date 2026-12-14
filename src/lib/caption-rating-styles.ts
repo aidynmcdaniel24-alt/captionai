@@ -1,7 +1,7 @@
 export type CaptionRatingKey = "worst" | "medium" | "best";
 
 export const CAPTION_RATING_LABELS: Record<CaptionRatingKey, string> = {
-  worst: "Worst",
+  worst: "Needs work",
   medium: "Medium",
   best: "Best",
 };
