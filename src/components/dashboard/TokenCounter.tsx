@@ -15,7 +15,8 @@ type Props = {
  *
  * - Free:   "🪙 190 / 200" in small grey text
  * - Pro:    "🪙 750 / 1000" in small grey text
- * - Annual: "∞ Unlimited" in small purple text
+ * - Annual: "🪙 4,800 / 5000" (5,000/day cap); "∞ Unlimited" only for admin accounts
+ * (`plan` is accepted for callers but no longer changes the display.)
  */
 export function TokenCounter({
   plan,
