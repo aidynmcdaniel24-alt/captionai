@@ -12,7 +12,7 @@ import {
   readJsonWithLimit,
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
-import { sanitizeText } from "@/lib/security/sanitize";
+import { escapeLikePattern, normalizeAffiliateCode } from "@/lib/security/sanitize";
 import { supabaseServer } from "@/lib/supabase/server";
 
 /** Node ensures Clerk + Supabase service role env match production API behavior. */
@@ -142,22 +142,24 @@ export async function POST(req: Request) {
     REQUEST_SIZE_LIMITS.default
   );
   if (!bodyResult.ok) return bodyResult.response;
-  const code = sanitizeText(bodyResult.data.code, { maxLength: 32 }).toLowerCase();
+  const code = normalizeAffiliateCode(bodyResult.data.code);
   if (!code) {
     return NextResponse.json({ error: "Missing code." }, { status: 400 });
   }
 
+  const codePattern = escapeLikePattern(code);
+
   // Match DB code (same order as /api/track-click). affiliate_stats FK requires a row in affiliates.
   let affiliateUserId: string | null = null;
 
-  const { data: byCode } = await supabaseServer.from("affiliates").select("user_id").ilike("code", code).maybeSingle();
+  const { data: byCode } = await supabaseServer.from("affiliates").select("user_id").ilike("code", codePattern).maybeSingle();
   if (byCode?.user_id) {
     affiliateUserId = byCode.user_id;
   } else {
     const { data: byAlias, error: aliasErr } = await supabaseServer
       .from("affiliates")
       .select("user_id")
-      .ilike("affiliate_code", code)
+      .ilike("affiliate_code", codePattern)
       .maybeSingle();
     if (!aliasErr && byAlias?.user_id) {
       affiliateUserId = byAlias.user_id;
@@ -168,7 +170,7 @@ export async function POST(req: Request) {
     const { data: legacy } = await supabaseServer
       .from("referral_codes")
       .select("user_id, code")
-      .ilike("code", code)
+      .ilike("code", codePattern)
       .maybeSingle();
     if (legacy?.user_id) {
       affiliateUserId = legacy.user_id;

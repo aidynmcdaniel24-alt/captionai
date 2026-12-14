@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import { getGmailMailer, verifyGmailMailer } from "@/lib/gmail-mailer";
 import {
   RATE_LIMITS,
-  rateLimitByIp,
+  rateLimitByIpDurable,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
 import {
@@ -34,7 +34,7 @@ type Body = {
 };
 
 export async function POST(req: Request) {
-  const rateLimited = rateLimitByIp(
+  const rateLimited = await rateLimitByIpDurable(
     req,
     "contact:submit",
     RATE_LIMITS.contact,

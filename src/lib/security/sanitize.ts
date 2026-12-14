@@ -117,3 +117,19 @@ export function sanitizeFileName(input: unknown, maxLength = 120): string {
   value = value.trim();
   return value.slice(0, maxLength);
 }
+
+/**
+ * Affiliate / referral codes: lowercase letters, digits, "-" and "_" only.
+ * Postgres ILIKE treats "%" and "_" as wildcards, so we also escape "_" —
+ * otherwise a code like "%" would match ANY affiliate.
+ * Returns "" for anything that isn't a plausible code.
+ */
+export function normalizeAffiliateCode(input: unknown, maxLength = 32): string {
+  const raw = typeof input === "string" ? input.trim().toLowerCase().slice(0, maxLength) : "";
+  return /^[a-z0-9_-]+$/.test(raw) ? raw : "";
+}
+
+/** Escape a value for use in an ILIKE pattern so it matches literally (case-insensitive). */
+export function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}

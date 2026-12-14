@@ -95,4 +95,17 @@ export async function rateLimitByUserDurable(
   return enforceDurableRateLimit(scope, userId, opts, message);
 }
 
+/**
+ * Durable per-IP limit for public endpoints (demo AI calls, contact form,
+ * click tracking, votes). Survives cold starts, shared across instances.
+ */
+export async function rateLimitByIpDurable(
+  req: Request,
+  scope: string,
+  opts: RateLimitOptions = RATE_LIMITS.generalApi,
+  message?: string
+): Promise<NextResponse | null> {
+  return enforceDurableRateLimit(scope, `ip:${clientIp(req)}`, opts, message);
+}
+
 export { clientIp, RATE_LIMITS };

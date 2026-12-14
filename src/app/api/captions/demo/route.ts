@@ -6,7 +6,7 @@ import { groqChatParams } from "@/lib/groq-models";
 import { withGroqRetry } from "@/lib/groq-retry";
 import {
   RATE_LIMITS,
-  rateLimitByIp,
+  rateLimitByIpDurable,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
 import {
@@ -48,7 +48,7 @@ function parseDemoCaption(raw: string) {
 }
 
 export async function POST(req: Request) {
-  const rateLimited = rateLimitByIp(
+  const rateLimited = await rateLimitByIpDurable(
     req,
     "captions:demo",
     RATE_LIMITS.demo,

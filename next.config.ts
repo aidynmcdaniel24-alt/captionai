@@ -49,7 +49,6 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     "https://*.clerk.accounts.dev",
     "https://*.supabase.co",
     "https://api.stripe.com",
-    "https://api.groq.com",
   ],
   "frame-src": [
     "https://challenges.cloudflare.com",

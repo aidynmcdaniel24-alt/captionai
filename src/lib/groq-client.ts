@@ -21,6 +21,13 @@ function readGroqApiKey(): string | undefined {
     if (k.length === 0) {
       continue;
     }
+    if (name === "NEXT_PUBLIC_GROQ_API_KEY") {
+      // NEXT_PUBLIC_* values can be bundled into browser JavaScript. Kept only
+      // as a fallback; set GROQ_API_KEY in Vercel and delete this one.
+      console.warn(
+        "[Groq] Using NEXT_PUBLIC_GROQ_API_KEY. Rename it to GROQ_API_KEY in Vercel so the key can never reach the browser."
+      );
+    }
     return k;
   }
   return undefined;

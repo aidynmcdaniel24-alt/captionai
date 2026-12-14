@@ -2,14 +2,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import {
   RATE_LIMITS,
-  rateLimitByIp,
+  rateLimitByIpDurable,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
 import {
   readJsonWithLimit,
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
-import { sanitizeText } from "@/lib/security/sanitize";
+import { escapeLikePattern, normalizeAffiliateCode } from "@/lib/security/sanitize";
 import { supabaseServer } from "@/lib/supabase/server";
 
 async function resolveAffiliateUserId(
@@ -45,7 +45,7 @@ async function resolveAffiliateUserId(
 }
 
 export async function POST(req: Request) {
-  const rateLimited = rateLimitByIp(
+  const rateLimited = await rateLimitByIpDurable(
     req,
     "affiliate:click",
     RATE_LIMITS.affiliateClick
@@ -60,12 +60,12 @@ export async function POST(req: Request) {
   );
   if (!bodyResult.ok) return bodyResult.response;
 
-  const affiliate_code = sanitizeText(bodyResult.data.affiliate_code, { maxLength: 32 });
+  const affiliate_code = normalizeAffiliateCode(bodyResult.data.affiliate_code);
   if (!affiliate_code) {
     return NextResponse.json({ error: "Missing affiliate_code" }, { status: 400 });
   }
 
-  const lower = affiliate_code.toLowerCase();
+  const lower = escapeLikePattern(affiliate_code);
 
   const affiliateUserId = await resolveAffiliateUserId(supabase, lower);
   if (!affiliateUserId) {

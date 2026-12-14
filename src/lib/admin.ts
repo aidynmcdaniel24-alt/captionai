@@ -70,7 +70,11 @@ export async function resolveIsClerkAdmin(userId: string | undefined): Promise<b
     return true;
   }
   const user = await currentUser();
-  const email =
-    user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses?.[0]?.emailAddress ?? null;
-  return isClerkAdminEmail(email);
+  // Only the PRIMARY email, and only if Clerk has verified it — otherwise
+  // anyone who could add an unverified address could claim admin.
+  const primary = user?.primaryEmailAddress;
+  if (!primary || primary.verification?.status !== "verified") {
+    return false;
+  }
+  return isClerkAdminEmail(primary.emailAddress);
 }

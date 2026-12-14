@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ADMIN_EVENTS, logAdminEventAsync } from "@/lib/admin-log";
 import {
   RATE_LIMITS,
-  rateLimitByIp,
+  rateLimitByIpDurable,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
 import {
@@ -23,7 +23,7 @@ export async function POST(
   req: Request,
   ctx: { params: Promise<{ id: string }> }
 ) {
-  const rateLimited = rateLimitByIp(req, "testimonials:helpful", RATE_LIMITS.generalApi);
+  const rateLimited = await rateLimitByIpDurable(req, "testimonials:helpful", RATE_LIMITS.generalApi);
   if (rateLimited) return rateLimited;
 
   const { id } = await ctx.params;
