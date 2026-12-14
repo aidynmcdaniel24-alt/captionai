@@ -19,7 +19,6 @@ type Props = {
  * (`plan` is accepted for callers but no longer changes the display.)
  */
 export function TokenCounter({
-  plan,
   tokensRemaining,
   tokensLimit,
   className = "",
