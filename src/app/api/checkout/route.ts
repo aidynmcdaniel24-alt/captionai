@@ -43,6 +43,7 @@ export async function POST(req: Request) {
   const priceIdMonthly = process.env.STRIPE_PRICE_ID?.trim();
   const priceIdAnnual = process.env.STRIPE_PRICE_ID_ANNUAL?.trim();
   if (interval === "year" && !priceIdAnnual) {
+    console.error("[checkout] STRIPE_PRICE_ID_ANNUAL is not set");
     return NextResponse.json(
       {
         error:
@@ -55,6 +56,11 @@ export async function POST(req: Request) {
   const priceId = interval === "year" ? priceIdAnnual! : priceIdMonthly;
 
   if (!stripe || !priceId) {
+    console.error("[checkout] Stripe not configured", {
+      hasStripeKey: Boolean(stripe),
+      hasPriceId: Boolean(priceId),
+      interval,
+    });
     return NextResponse.json(
       {
         error:
@@ -77,6 +83,7 @@ export async function POST(req: Request) {
     .maybeSingle();
 
   if (subReadError) {
+    console.error("[checkout] subscriptions lookup failed:", subReadError.message);
     return NextResponse.json(
       { error: safeErrorMessage(subReadError, "Could not look up billing customer.") },
       { status: 500 }
@@ -113,6 +120,16 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ url: session.url, interval });
   } catch (error) {
+    const e = error as { type?: string; code?: string; param?: string; statusCode?: number; message?: string };
+    console.error("[checkout] Stripe session create failed", {
+      type: e?.type,
+      code: e?.code,
+      param: e?.param,
+      statusCode: e?.statusCode,
+      message: e?.message,
+      interval,
+      reusedCustomer: Boolean(existingCustomerId),
+    });
     return NextResponse.json(
       { error: safeErrorMessage(error, "Stripe checkout failed.") },
       { status: 500 }

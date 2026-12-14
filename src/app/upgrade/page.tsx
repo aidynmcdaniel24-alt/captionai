@@ -5,14 +5,19 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { friendlyError } from "@/lib/friendly-error";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 
 function UpgradeCheckout() {
   const searchParams = useSearchParams();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(true);
+  // Only ever send one checkout request per page visit, even if the effect
+  // re-runs (React Strict Mode, or searchParams changing identity).
+  const startedRef = useRef(false);
 
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
     let cancelled = false;
     const annual =
       searchParams.get("billing") === "annual" || searchParams.get("plan") === "annual";
