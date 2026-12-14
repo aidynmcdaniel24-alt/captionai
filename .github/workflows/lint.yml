@@ -1,0 +1,55 @@
+name: Lint & typecheck
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        shell: bash
+        run: |
+          set +e
+          npx eslint . --max-warnings=0 --format stylish > eslint.txt 2>&1
+          code=$?
+          cat eslint.txt
+          {
+            echo "### ESLint (exit $code)"
+            echo '```'
+            tail -n 120 eslint.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ $code -ne 0 ]; then
+            # One annotation listing every problem (annotations are visible without signing in).
+            npx eslint . -f json -o eslint.json >/dev/null 2>&1
+            node -e 'const r=require("./eslint.json");const l=[];for(const f of r)for(const m of f.messages)l.push(f.filePath.replace(process.cwd()+"/","")+":"+m.line+" "+(m.severity===2?"E":"W")+" "+(m.ruleId||"")+" "+m.message.split(String.fromCharCode(10))[0].slice(0,80));console.log("::error title=ESLint "+l.length+" problems::"+l.join("%0A"))'
+          fi
+          exit $code
+      - name: TypeScript
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          npx tsc --noEmit > tsc.txt 2>&1
+          code=$?
+          cat tsc.txt
+          {
+            echo "### TypeScript (exit $code)"
+            echo '```'
+            tail -n 80 tsc.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code

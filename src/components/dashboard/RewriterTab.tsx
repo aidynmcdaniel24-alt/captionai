@@ -3,7 +3,7 @@
 import { FeatureGate } from "@/components/dashboard/FeatureGate";
 import { TokenCounter } from "@/components/dashboard/TokenCounter";
 import { isProPlan } from "@/lib/plan";
-import { TOKEN_COSTS, type TokenInfo } from "@/lib/tokens-shared";
+import { type TokenInfo } from "@/lib/tokens-shared";
 import { useState } from "react";
 
 const PLATFORMS = [
@@ -73,7 +73,6 @@ export function RewriterTab({
     setLoading(true);
     setOriginal(caption);
     setResult("");
-    const cost = mode === "rewrite" ? TOKEN_COSTS.rewrite : TOKEN_COSTS.translate;
     const endpoint = mode === "rewrite" ? "/api/tools/rewrite" : "/api/tools/translate-caption";
     const body =
       mode === "rewrite"

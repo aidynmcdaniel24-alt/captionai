@@ -212,7 +212,7 @@ async function saveBrandVoice(req: Request) {
         return NextResponse.json(
           {
             error:
-              "Brand voice table is not set up yet. Run the brand_voice SQL migration in Supabase first.",
+              "Brand Tone is temporarily unavailable. Please try again later.",
             tableMissing: true,
           },
           { status: 503 }

@@ -14,7 +14,6 @@ import {
   RATE_LIMITS,
   rateLimitByUserDurable,
   requireUser,
-  safeErrorMessage,
 } from "@/lib/security/api-guard";
 import {
   readJsonWithLimit,

@@ -1,27 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 
 const CONSENT_STORAGE_KEY = "captionai-cookie-consent";
+
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+/** True when this browser has not accepted cookies yet. */
+function needsConsentSnapshot(): boolean {
+  try {
+    return !window.localStorage.getItem(CONSENT_STORAGE_KEY);
+  } catch {
+    // localStorage unavailable (private mode) — show banner anyway.
+    return true;
+  }
+}
+
+/** Server render: never show the banner (avoids a hydration mismatch). */
+function needsConsentServerSnapshot(): boolean {
+  return false;
+}
 
 /**
  * Bottom cookie consent banner shown once to new visitors. Consent is stored in
  * localStorage so the banner never reappears after the user accepts.
  */
 export function CookieConsent() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-      if (!stored) setVisible(true);
-    } catch {
-      // localStorage unavailable (private mode / SSR) — show banner anyway.
-      setVisible(true);
-    }
-  }, []);
+  const needsConsent = useSyncExternalStore(
+    subscribeToStorage,
+    needsConsentSnapshot,
+    needsConsentServerSnapshot
+  );
+  const [dismissed, setDismissed] = useState(false);
+  const visible = needsConsent && !dismissed;
 
   function accept() {
     try {
@@ -29,7 +45,7 @@ export function CookieConsent() {
     } catch {
       // Ignore write failures; banner just won't persist.
     }
-    setVisible(false);
+    setDismissed(true);
   }
 
   return (

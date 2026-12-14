@@ -22,8 +22,9 @@ export async function POST(req: Request) {
 
   const stripe = getStripe();
   if (!stripe) {
+    console.error("[billing] STRIPE_SECRET_KEY is not set");
     return NextResponse.json(
-      { error: "Stripe is not configured. Add STRIPE_SECRET_KEY to your environment." },
+      { error: "Billing is temporarily unavailable. Please try again later." },
       { status: 500 }
     );
   }

@@ -3,7 +3,7 @@
 import { FeatureGate } from "@/components/dashboard/FeatureGate";
 import { TokenCounter } from "@/components/dashboard/TokenCounter";
 import { isAnnualPlan } from "@/lib/plan";
-import { TOKEN_COSTS, type TokenInfo } from "@/lib/tokens-shared";
+import { type TokenInfo } from "@/lib/tokens-shared";
 import { useState } from "react";
 
 const PLATFORMS = ["Instagram", "TikTok", "LinkedIn", "Twitter/X", "Facebook", "YouTube"];

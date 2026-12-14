@@ -89,6 +89,7 @@ export function BrandToneSection({ onProfileChange }: Props) {
   }, [applyProfile, onProfileChange]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch saved profile on mount
     void load();
   }, [load]);
 
