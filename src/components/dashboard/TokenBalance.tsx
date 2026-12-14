@@ -24,7 +24,7 @@ export function TokenBalance({
   tokensRemaining,
 }: Props) {
   // Annual is truly unlimited; admins get a null limit on any plan.
-  const unlimited = isAnnualPlan(plan) || tokensLimit === null;
+  const unlimited = tokensLimit === null;
 
   if (unlimited) {
     return (

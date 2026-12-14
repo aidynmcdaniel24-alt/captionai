@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { ADMIN_EVENTS, logAdminEvent } from "@/lib/admin-log";
 import {
   clientIp,
+  enforceDurableRateLimit,
   enforceRateLimit,
   RATE_LIMITS,
   type RateLimitOptions,
@@ -79,6 +80,19 @@ export function rateLimitByUser(
   message?: string
 ): NextResponse | null {
   return enforceRateLimit(scope, userId, opts, message);
+}
+
+/**
+ * Like `rateLimitByUser`, but the counter is stored in Postgres so it
+ * survives cold starts and is shared across instances. Use on AI routes.
+ */
+export async function rateLimitByUserDurable(
+  userId: string,
+  scope: string,
+  opts: RateLimitOptions = RATE_LIMITS.generalApi,
+  message?: string
+): Promise<NextResponse | null> {
+  return enforceDurableRateLimit(scope, userId, opts, message);
 }
 
 export { clientIp, RATE_LIMITS };

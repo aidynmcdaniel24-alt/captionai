@@ -106,7 +106,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "monthly-vs-annual",
         q: "What is the difference between monthly and annual Pro?",
-        a: "Monthly Pro is $9/month. Annual Pro is $79/year which saves you 27% compared to paying monthly. Both plans include the same unlimited features.",
+        a: "Monthly Pro is $9/month. Annual Pro is $79/year which saves you 27% compared to paying monthly. Both include all Pro features; Annual also raises the daily token limit to 5,000.",
       },
       {
         id: "refunds",

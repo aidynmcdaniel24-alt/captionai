@@ -7,7 +7,7 @@ import { bestTimeResearchBlock } from "@/lib/best-time-data";
 import { isAnnualPlan } from "@/lib/plan";
 import {
   RATE_LIMITS,
-  rateLimitByUser,
+  rateLimitByUserDurable,
   requireUser,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (!authResult.ok) return authResult.response;
   const { userId } = authResult;
 
-  const rateLimited = rateLimitByUser(
+  const rateLimited = await rateLimitByUserDurable(
     userId,
     "tools:caption-calendar",
     RATE_LIMITS.captionGenerate

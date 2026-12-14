@@ -1,6 +1,5 @@
 "use client";
 
-import { isAnnualPlan } from "@/lib/plan";
 
 type Props = {
   plan: "free" | "pro" | "annual" | null;
@@ -24,7 +23,7 @@ export function TokenCounter({
   tokensLimit,
   className = "",
 }: Props) {
-  const unlimited = isAnnualPlan(plan) || tokensLimit === null;
+  const unlimited = tokensLimit === null;
 
   if (unlimited) {
     return (
