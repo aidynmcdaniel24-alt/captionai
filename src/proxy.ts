@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const isProtectedRoute = createRouteMatcher([
   "/dashboard(.*)",
   "/profile(.*)",
+  "/usage(.*)",
   "/affiliate(.*)",
   "/subscription(.*)",
   "/upgrade(.*)",

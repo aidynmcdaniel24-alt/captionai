@@ -137,6 +137,8 @@ const AB_METRIC_OPTIONS: {
 type PaywallPayload = {
   paywall?: boolean;
   resetAt?: string;
+  limitWindow?: "session" | "week" | "day";
+  bonusBalance?: number;
   cost?: number;
   tokensRemaining?: number;
   tokensLimit?: number;
@@ -172,6 +174,8 @@ export function DashboardPageClient() {
   const [tokensLimit, setTokensLimit] = useState<number | null>(null);
   const [tokensRemaining, setTokensRemaining] = useState<number | null>(null);
   const [resetAt, setResetAt] = useState<string | null>(null);
+  const [limitWindow, setLimitWindow] = useState<"session" | "week" | "day" | null>(null);
+  const [bonusBalance, setBonusBalance] = useState(0);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [upgradeMessage, setUpgradeMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -236,6 +240,9 @@ export function DashboardPageClient() {
     if (typeof info.tokensRemaining === "number" || info.tokensRemaining === null) {
       setTokensRemaining(info.tokensRemaining ?? null);
     }
+    if (info.limitWindow) setLimitWindow(info.limitWindow);
+    if (typeof info.bonusBalance === "number") setBonusBalance(info.bonusBalance);
+    if (info.resetAt) setResetAt(info.resetAt);
   }, []);
 
   const refreshPlan = useCallback(async () => {
@@ -254,7 +261,9 @@ export function DashboardPageClient() {
         tokensUsed?: number;
         tokensLimit?: number | null;
         tokensRemaining?: number | null;
-        resetAt?: string;
+        resetAt?: string | null;
+        limitWindow?: "session" | "week" | "day";
+        bonusBalance?: number;
       };
       const planValue: "free" | "pro" | "annual" =
         data.plan === "annual" ? "annual" : data.plan === "pro" ? "pro" : "free";
@@ -270,6 +279,8 @@ export function DashboardPageClient() {
         setTokensRemaining(data.tokensRemaining ?? null);
       }
       if (data.resetAt) setResetAt(data.resetAt);
+      if (data.limitWindow) setLimitWindow(data.limitWindow);
+      if (typeof data.bonusBalance === "number") setBonusBalance(data.bonusBalance);
     } catch {
       setPlan((current) => current ?? "free");
       setError("Couldn't load your plan and usage. Try refreshing.");
@@ -287,14 +298,15 @@ export function DashboardPageClient() {
       if (tokensRemaining === null || tokensLimit === null) {
         return true;
       }
-      if (tokensRemaining < cost) {
+      // Bonus credits are spent first, so they count as room too.
+      if (tokensRemaining + bonusBalance < cost) {
         setUpgradeMessage(message ?? null);
         setShowUpgradeModal(true);
         return false;
       }
       return true;
     },
-    [tokensLimit, tokensRemaining]
+    [bonusBalance, tokensLimit, tokensRemaining]
   );
 
   const handleTokenPaywall = useCallback(
@@ -306,6 +318,8 @@ export function DashboardPageClient() {
         setTokensLimit(data.tokensLimit);
       }
       if (data.resetAt) setResetAt(data.resetAt);
+      if (data.limitWindow) setLimitWindow(data.limitWindow);
+      if (typeof data.bonusBalance === "number") setBonusBalance(data.bonusBalance);
       setUpgradeMessage(null);
       setShowUpgradeModal(true);
     },
@@ -988,6 +1002,8 @@ export function DashboardPageClient() {
               tokensUsed={tokensUsed}
               tokensLimit={tokensLimit}
               tokensRemaining={tokensRemaining}
+              limitWindow={limitWindow}
+              bonusBalance={bonusBalance}
             />
             <InstallAppButton />
             <div className="hidden sm:block">
@@ -1035,7 +1051,7 @@ export function DashboardPageClient() {
             <span>
               ⚠️ Running low on tokens! Only{" "}
               <span className="font-semibold tabular-nums">{tokensRemaining}</span> of{" "}
-              {tokensLimit ?? 200} left today.
+              {tokensLimit ?? 100} left {limitWindow === "week" ? "this week" : limitWindow === "day" ? "today" : "this session"}.
             </span>
             <button
               type="button"
@@ -1934,6 +1950,7 @@ export function DashboardPageClient() {
         resetAt={resetAt}
         message={upgradeMessage ?? undefined}
         plan={plan}
+        limitWindow={limitWindow}
       />
 
       <WelcomeOnboardingModal open={showOnboarding} onClose={() => setShowOnboarding(false)} />

@@ -325,7 +325,7 @@ export function AboutPage() {
               Ready to caption faster?
             </h2>
             <p className="max-w-md text-base text-zinc-600 dark:text-zinc-400">
-              5 free captions per day, every platform, every tone, no credit card needed.
+              Free tokens every week, every platform, every tone, no credit card needed.
             </p>
             <div className="flex flex-col items-stretch gap-3 sm:flex-row">
               <Link

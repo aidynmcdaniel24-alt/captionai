@@ -46,12 +46,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "need-account",
         q: "Do I need to create an account to use CaptionAI?",
-        a: "No, you can try the live demo on the homepage without signing up. Create a free account to save captions and get 5 generations per day.",
+        a: "No, you can try the live demo on the homepage without signing up. Create a free account to save captions and get free tokens every week.",
       },
       {
         id: "free-generations",
         q: "How many captions can I generate for free?",
-        a: "Free plan includes 5 caption generations per day. Each generation gives you 3 caption options. Upgrade to Pro for unlimited generations.",
+        a: "Free plan includes 100 tokens every 5 hours, up to 1,000 a week (a caption generation costs 10). Each generation gives you 3 caption options. Upgrade to Pro for 5× the weekly limit.",
       },
       {
         id: "what-makes-different",
@@ -81,7 +81,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "free-plan",
         q: "What does the free plan include?",
-        a: "The free plan includes a limited number of caption generations per day so you can try the product. Limits may change; check your dashboard for today’s usage.",
+        a: "The free plan has a 5-hour and a weekly token limit so you can try the product. Limits may change; your Usage page always shows where you stand.",
       },
       {
         id: "upgrade-pro",

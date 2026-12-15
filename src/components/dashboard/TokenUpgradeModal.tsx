@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -13,10 +14,12 @@ type Props = {
   message?: string;
   /** Current plan — drives whether we upsell Pro (free) or Annual (pro). */
   plan?: "free" | "pro" | "annual" | null;
+  /** Which limit was hit: the 5-hour session or the week. */
+  limitWindow?: "session" | "week" | "day" | null;
 };
 
 const PRO_BENEFITS: { icon: string; label: string }[] = [
-  { icon: "🪙", label: "1,000 tokens every day" },
+  { icon: "🪙", label: "4× the session limit, 5× the weekly limit" },
   { icon: "📊", label: "Caption analytics dashboard" },
   { icon: "🖼️", label: "AI image-to-caption" },
   { icon: "📁", label: "Caption collections to stay organized" },
@@ -25,7 +28,7 @@ const PRO_BENEFITS: { icon: string; label: string }[] = [
 ];
 
 const ANNUAL_BENEFITS: { icon: string; label: string }[] = [
-  { icon: "⚡", label: "5,000 tokens a day — 5× Pro" },
+  { icon: "⚡", label: "5× Pro's session and weekly limits" },
   { icon: "👑", label: "Elite quality — 7 caption options per generation" },
   { icon: "🏷️", label: "Hashtag Analyzer with full strategy" },
   { icon: "📝", label: "Caption Grader + Competitor Analyzer" },
@@ -40,10 +43,11 @@ function formatCountdown(targetIso: string | null | undefined, nowMs: number): s
   const diffMs = target - nowMs;
   if (diffMs <= 0) return "now";
   const totalSeconds = Math.floor(diffMs / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return `${days > 0 ? `${days}d ` : ""}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 /**
@@ -60,6 +64,7 @@ export function TokenUpgradeModal({
   resetAt,
   message,
   plan,
+  limitWindow,
 }: Props) {
   const [now, setNow] = useState<number>(() => Date.now());
 
@@ -89,17 +94,19 @@ export function TokenUpgradeModal({
   const isProUser = plan === "pro";
   const isAnnualUser = plan === "annual";
   const benefits = isAnnualUser ? [] : isProUser ? ANNUAL_BENEFITS : PRO_BENEFITS;
-  const pillLabel = isAnnualUser ? "Daily limit reached" : isProUser ? "Upgrade to Annual" : "Upgrade to Pro";
-  const heading = isAnnualUser
-    ? "You've used all 5,000 tokens today"
+  const isWeek = limitWindow === "week";
+  const limitName = isWeek ? "weekly limit" : limitWindow === "day" ? "daily limit" : "5-hour limit";
+  const pillLabel = isAnnualUser
+    ? `${isWeek ? "Weekly" : "Session"} limit reached`
     : isProUser
-    ? "You've used all 1,000 tokens today! 🚀"
-    : "You've used all your tokens for today! 🎉";
+    ? "Upgrade to Annual"
+    : "Upgrade to Pro";
+  const heading = `You've hit your ${limitName}`;
   const defaultMessage = isAnnualUser
-    ? "Annual includes 5,000 tokens a day. Your tokens reset at midnight UTC."
+    ? "Annual has the highest limits. Your tokens come back when the timer below runs out."
     : isProUser
-    ? "You've hit your 1,000 daily tokens on Pro. Upgrade to Annual for 5,000 tokens a day."
-    : "Free plan gives you 200 tokens daily. Keep the momentum going — unlock 1,000 daily tokens, analytics, image-to-caption, and more with Pro.";
+    ? "Pro gives you plenty for steady posting. Annual has 5× the session and weekly limits for heavy weeks."
+    : "Free has a small 5-hour and weekly limit. Pro gives you 4× more per session and 5× more per week, plus analytics, image-to-caption and more.";
 
   return (
     <div
@@ -181,7 +188,7 @@ export function TokenUpgradeModal({
                   {upgrading ? "Opening Stripe…" : "Upgrade to Annual — $79/year"}
                 </button>
                 <p className="text-center text-xs font-medium text-emerald-200/80">
-                  5,000 tokens/day · best value (~27% off monthly)
+                  5× Pro&apos;s limits · best value (~27% off monthly)
                 </p>
               </>
             ) : (
@@ -200,7 +207,7 @@ export function TokenUpgradeModal({
                   onClick={() => onUpgrade("year")}
                   className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-purple-300/40 bg-white/5 px-6 py-2.5 text-sm font-semibold text-purple-100 transition hover:bg-white/10 disabled:opacity-60"
                 >
-                  Or go Annual — $79/year (5,000 tokens/day)
+                  Or go Annual — $79/year (highest limits)
                 </button>
               </>
             )}
@@ -209,8 +216,14 @@ export function TokenUpgradeModal({
               onClick={onClose}
               className="inline-flex min-h-[44px] items-center justify-center rounded-full px-4 py-2 text-sm font-medium text-purple-200/80 underline-offset-2 transition hover:text-white hover:underline"
             >
-              Wait until tomorrow
+              Wait for the reset
             </button>
+            <Link
+              href="/usage"
+              className="text-center text-xs font-medium text-purple-200/70 underline-offset-2 hover:text-white hover:underline"
+            >
+              See your usage
+            </Link>
           </div>
         </div>
       </div>

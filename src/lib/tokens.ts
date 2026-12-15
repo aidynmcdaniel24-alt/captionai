@@ -7,20 +7,29 @@ import { safeErrorMessage } from "@/lib/security/api-guard";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
   dailyTokenLimitForPlan,
+  planLimits,
   TOKEN_COSTS,
+  type UsageSnapshot,
+  type UsageWindowName,
 } from "@/lib/tokens-shared";
+import {
+  isMissingUsageSchema,
+  readUsageSnapshot,
+  SESSION_MS,
+  toSnapshot,
+  WEEK_MS,
+  type RawUsage,
+} from "@/lib/usage";
 
 /**
- * The token system replaces the old "captions per day" limit. Each plan gets
- * a daily allowance shared across every AI-powered tool:
- *   - Free   : 200 tokens/day
- *   - Pro    : 1000 tokens/day
- *   - Annual : 5000 tokens/day (fair-use cap)
- * Admin accounts always bypass the cap regardless of plan.
+ * Token limits work like Claude's: every plan has a 5-hour session limit and
+ * a weekly limit, shared across every AI tool (see PLAN_LIMITS). Bonus
+ * credits are spent first. Admin accounts have no limits but their spend is
+ * still logged for the usage breakdown.
  *
- * The `usage` table's `count` column is reused as "tokens spent today".
- * Old rows simply look like very small balances after the migration —
- * no destructive change required.
+ * If the usage tables aren't installed yet (supabase/usage_limits.sql), the
+ * old daily limit (`usage` table + spend_tokens) is used instead, so nothing
+ * breaks before the migration runs.
  */
 
 export type Plan = "free" | "pro" | "annual";
@@ -54,53 +63,73 @@ export async function getPlan(userId: string): Promise<Plan> {
 
 export type TokenUsage = {
   plan: Plan;
+  /** Used / limit / remaining of the binding window (session or week). */
   tokensUsed: number;
   tokensLimit: number | null;
   tokensRemaining: number | null;
   date: string;
+  limitWindow: UsageWindowName | "day";
+  resetAt: string | null;
+  bonusBalance: number;
 };
 
-/** Read the current daily token usage for a user. Pro users get a `null` limit. */
-export async function getTokenUsage(
-  userId: string,
-  knownPlan?: Plan
-): Promise<TokenUsage> {
-  const date = todayDateString();
+function usageFromSnapshot(s: UsageSnapshot): TokenUsage {
+  const w = s[s.binding];
+  return {
+    plan: s.plan,
+    tokensUsed: w.used,
+    tokensLimit: w.limit,
+    tokensRemaining: w.limit === null ? null : Math.max(0, w.limit - w.used),
+    date: todayDateString(),
+    limitWindow: s.binding,
+    resetAt: w.resetsAt,
+    bonusBalance: s.bonus.balance,
+  };
+}
+
+/** Current usage for the header counter (binding window). */
+export async function getTokenUsage(userId: string, knownPlan?: Plan): Promise<TokenUsage> {
   const plan = knownPlan ?? (await getPlan(userId));
+  const unlimited = hasUnlimitedTokens(userId);
+  const snapshot = await readUsageSnapshot(userId, plan, unlimited);
+  if (snapshot) return usageFromSnapshot(snapshot);
+  return legacyDailyUsage(userId, plan, unlimited);
+}
+
+async function legacyDailyUsage(userId: string, plan: Plan, unlimited: boolean): Promise<TokenUsage> {
+  const date = todayDateString();
   const { data } = await supabaseServer
     .from("usage")
     .select("count")
     .eq("user_id", userId)
     .eq("date", date)
     .maybeSingle();
-
   const tokensUsed = Math.max(0, data?.count ?? 0);
-  const unlimited = hasUnlimitedTokens(userId);
   const tokensLimit = unlimited ? null : dailyTokenLimitForPlan(plan);
-  const tokensRemaining =
-    tokensLimit === null ? null : Math.max(0, tokensLimit - tokensUsed);
-
-  return { plan, tokensUsed, tokensLimit, tokensRemaining, date };
+  return {
+    plan,
+    tokensUsed,
+    tokensLimit,
+    tokensRemaining: tokensLimit === null ? null : Math.max(0, tokensLimit - tokensUsed),
+    date,
+    limitWindow: "day",
+    resetAt: nextResetIso(),
+    bonusBalance: 0,
+  };
 }
 
-/**
- * Returns the timestamp at which the user's free tokens reset (midnight
- * UTC of the next day). Useful for the upgrade-popup countdown.
- */
+/** Midnight UTC tomorrow (legacy daily limit). */
 export function nextResetIso(): string {
   const tomorrow = new Date();
   tomorrow.setUTCHours(24, 0, 0, 0);
   return tomorrow.toISOString();
 }
 
-type SpendOk = {
+type SpendOk = TokenUsage & {
   ok: true;
-  plan: Plan;
-  tokensUsed: number;
-  tokensLimit: number | null;
-  tokensRemaining: number | null;
-  date: string;
   cost: number;
+  /** token_events id, for refunds. Null on the legacy daily path. */
+  eventId: number | null;
 };
 
 type SpendErr = {
@@ -110,75 +139,113 @@ type SpendErr = {
 
 export type SpendTokensResult = SpendOk | SpendErr;
 
+function spendFailed(userId: string, scope: string, message: string): SpendErr {
+  console.error("[tokens] spend failed:", message);
+  void logAdminEvent("error", "tokens write failed", { userId, scope, details: message });
+  return {
+    ok: false,
+    response: NextResponse.json(
+      {
+        error: "Could not update your token balance. Please try again in a moment.",
+        stage: "tokens-write",
+      },
+      { status: 500 }
+    ),
+  };
+}
+
+const WINDOW_COPY: Record<UsageWindowName, string> = {
+  session: "You've hit your 5-hour limit.",
+  week: "You've hit your weekly limit.",
+};
+
 /**
- * Atomically (best-effort) verify that a user can afford a feature, then
- * record the spend. Free (200/day) and Pro (1000/day) users that would
- * exceed their daily limit get a structured 402 response that the client
- * uses to render the upgrade modal (Pro upsell for Free, Annual upsell for
- * Pro). Annual users are uncapped, but we still record the spend.
+ * Check-and-spend in one database call. Over the limit → structured 402 the
+ * dashboard turns into the upgrade popup (with the right reset time).
  */
-export async function spendTokens(
-  userId: string,
-  cost: number,
-  scope: string
-): Promise<SpendTokensResult> {
-  if (cost <= 0 || hasUnlimitedTokens(userId)) {
-    const usage = await getTokenUsage(userId);
+export async function spendTokens(userId: string, cost: number, scope: string): Promise<SpendTokensResult> {
+  const plan = await getPlan(userId);
+  const unlimited = hasUnlimitedTokens(userId);
+
+  if (cost <= 0) {
+    const usage = await getTokenUsage(userId, plan);
+    return { ok: true, ...usage, cost: 0, eventId: null };
+  }
+
+  const limits = planLimits(plan);
+  const { data, error } = await supabaseServer.rpc("usage_spend", {
+    p_user_id: userId,
+    p_tool: scope,
+    p_cost: cost,
+    p_session_limit: unlimited ? null : limits.session,
+    p_week_limit: unlimited ? null : limits.week,
+    p_session_seconds: SESSION_MS / 1000,
+    p_week_seconds: WEEK_MS / 1000,
+  });
+
+  if (error) {
+    if (isMissingUsageSchema(error)) return legacySpend(userId, cost, scope, plan, unlimited);
+    return spendFailed(userId, scope, error.message);
+  }
+
+  const result = data as RawUsage & {
+    ok: boolean;
+    blocked: UsageWindowName | null;
+    event_id: number | null;
+  };
+  const snapshot = toSnapshot(result, plan, unlimited);
+
+  if (!result.ok) {
+    const name: UsageWindowName = result.blocked === "week" ? "week" : "session";
+    const w = snapshot[name];
+    const fallbackReset = new Date(Date.now() + (name === "week" ? WEEK_MS : SESSION_MS)).toISOString();
     return {
-      ok: true,
-      plan: usage.plan,
-      tokensUsed: usage.tokensUsed,
-      tokensLimit: usage.tokensLimit,
-      tokensRemaining: usage.tokensRemaining,
-      date: usage.date,
-      cost: 0,
+      ok: false,
+      response: NextResponse.json(
+        {
+          error: WINDOW_COPY[name],
+          paywall: true,
+          plan,
+          cost,
+          limitWindow: name,
+          tokensUsed: w.used,
+          tokensLimit: w.limit,
+          tokensRemaining: w.limit === null ? null : Math.max(0, w.limit - w.used),
+          resetAt: w.resetsAt ?? fallbackReset,
+          bonusBalance: snapshot.bonus.balance,
+        },
+        { status: 402 }
+      ),
     };
   }
 
-  const plan = await getPlan(userId);
+  return { ok: true, ...usageFromSnapshot(snapshot), cost, eventId: result.event_id ?? null };
+}
+
+/** Old daily-limit path, used only until usage_limits.sql is installed. */
+async function legacySpend(
+  userId: string,
+  cost: number,
+  scope: string,
+  plan: Plan,
+  unlimited: boolean
+): Promise<SpendTokensResult> {
+  if (unlimited) {
+    const usage = await legacyDailyUsage(userId, plan, true);
+    return { ok: true, ...usage, cost: 0, eventId: null };
+  }
   const date = todayDateString();
-
   const limit = dailyTokenLimitForPlan(plan);
-
-  // Check-and-spend in ONE database statement (see spend_tokens in
-  // supabase/rate_limits_and_atomic_tokens.sql). The old read-then-write let
-  // two simultaneous requests both pass the limit check.
-  const { data: newCount, error: spendErr } = await supabaseServer.rpc("spend_tokens", {
+  const { data: newCount, error } = await supabaseServer.rpc("spend_tokens", {
     p_user_id: userId,
     p_date: date,
     p_cost: cost,
     p_limit: limit,
   });
-
-  if (spendErr) {
-    console.error("[tokens] spend_tokens failed:", spendErr.message);
-    await logAdminEvent("error", "tokens write failed", {
-      userId,
-      scope,
-      details: spendErr.message,
-    });
-    return {
-      ok: false,
-      response: NextResponse.json(
-        {
-          error: "Could not update your token balance. Please try again in a moment.",
-          stage: "tokens-write",
-          details: safeErrorMessage(spendErr, "Token update failed."),
-        },
-        { status: 500 }
-      ),
-    };
-  }
+  if (error) return spendFailed(userId, scope, error.message);
 
   if (newCount === null || newCount === undefined) {
-    // Over the daily limit — nothing was spent. Read the balance for the paywall UI.
-    const { data: usageRow } = await supabaseServer
-      .from("usage")
-      .select("count")
-      .eq("user_id", userId)
-      .eq("date", date)
-      .maybeSingle();
-    const tokensUsedNow = Math.max(0, usageRow?.count ?? 0);
+    const usage = await legacyDailyUsage(userId, plan, false);
     return {
       ok: false,
       response: NextResponse.json(
@@ -187,9 +254,10 @@ export async function spendTokens(
           paywall: true,
           plan,
           cost,
-          tokensUsed: tokensUsedNow,
+          limitWindow: "day",
+          tokensUsed: usage.tokensUsed,
           tokensLimit: limit,
-          tokensRemaining: limit === null ? null : Math.max(0, limit - tokensUsedNow),
+          tokensRemaining: usage.tokensRemaining,
           resetAt: nextResetIso(),
         },
         { status: 402 }
@@ -197,19 +265,19 @@ export async function spendTokens(
     };
   }
 
-  const tokensUsedAfter = Math.max(0, Number(newCount) || 0);
-  const tokensLimit = limit;
-  const tokensRemaining =
-    tokensLimit === null ? null : Math.max(0, tokensLimit - tokensUsedAfter);
-
+  const tokensUsed = Math.max(0, Number(newCount) || 0);
   return {
     ok: true,
     plan,
-    tokensUsed: tokensUsedAfter,
-    tokensLimit,
-    tokensRemaining,
+    tokensUsed,
+    tokensLimit: limit,
+    tokensRemaining: limit === null ? null : Math.max(0, limit - tokensUsed),
     date,
+    limitWindow: "day",
+    resetAt: nextResetIso(),
+    bonusBalance: 0,
     cost,
+    eventId: null,
   };
 }
 
@@ -219,12 +287,15 @@ export async function spendTokens(
  */
 export async function refundTokens(userId: string, spend: SpendTokensResult): Promise<void> {
   if (!spend.ok || spend.cost <= 0) return;
-  const { error } = await supabaseServer.rpc("refund_tokens", {
-    p_user_id: userId,
-    p_date: spend.date,
-    p_cost: spend.cost,
-  });
-  if (error) console.error("[tokens] refund_tokens failed:", error.message);
+  const { error } =
+    spend.eventId !== null
+      ? await supabaseServer.rpc("usage_refund", { p_user_id: userId, p_event_id: spend.eventId })
+      : await supabaseServer.rpc("refund_tokens", {
+          p_user_id: userId,
+          p_date: spend.date,
+          p_cost: spend.cost,
+        });
+  if (error) console.error("[tokens] refund failed:", safeErrorMessage(error, "unknown"));
 }
 
 /**
@@ -239,5 +310,8 @@ export function tokenInfoPayload(spend: SpendOk) {
     tokensRemaining: spend.tokensRemaining,
     date: spend.date,
     cost: spend.cost,
+    limitWindow: spend.limitWindow,
+    resetAt: spend.resetAt,
+    bonusBalance: spend.bonusBalance,
   };
 }

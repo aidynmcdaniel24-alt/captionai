@@ -37,7 +37,6 @@ export default function ProfilePage() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [totalCaptions, setTotalCaptions] = useState<number | null>(null);
   const [usageToday, setUsageToday] = useState<number | null>(null);
-  const [freeLimit, setFreeLimit] = useState(5);
   const [referralsCount, setReferralsCount] = useState<number | null>(null);
   const [refLink, setRefLink] = useState<string | null>(null);
   const [abSummary, setAbSummary] = useState<{ experiments: number; totalPicks: number } | null>(null);
@@ -66,9 +65,6 @@ export default function ProfilePage() {
       setTotalCaptions(typeof data.totalCaptions === "number" ? data.totalCaptions : 0);
       if (typeof data.usageToday === "number") {
         setUsageToday(data.usageToday);
-      }
-      if (typeof data.freeLimit === "number") {
-        setFreeLimit(data.freeLimit);
       }
       if (typeof data.referralsCount === "number") {
         setReferralsCount(data.referralsCount);
@@ -244,11 +240,13 @@ export default function ProfilePage() {
                 {totalCaptions === null ? "…" : totalCaptions}
               </dd>
             </div>
-            {plan === "free" && usageToday !== null ? (
+            {usageToday !== null ? (
               <div>
-                <dt className="text-xs uppercase tracking-wide text-zinc-500">Free generations today</dt>
-                <dd className="mt-1 font-mono text-lg text-zinc-900 dark:text-zinc-100">
-                  {usageToday} / {freeLimit}
+                <dt className="text-xs uppercase tracking-wide text-zinc-500">Token usage</dt>
+                <dd className="mt-1 text-sm">
+                  <Link href="/usage" className="font-medium text-purple-700 hover:underline dark:text-purple-300">
+                    View your 5-hour and weekly limits →
+                  </Link>
                 </dd>
               </div>
             ) : null}

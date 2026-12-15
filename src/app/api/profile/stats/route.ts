@@ -1,24 +1,15 @@
 import { NextResponse } from "next/server";
-import { hasUnlimitedTokens, resolveIsClerkAdmin } from "@/lib/admin";
+import { resolveIsClerkAdmin } from "@/lib/admin";
 import {
   RATE_LIMITS,
   rateLimitByUser,
   requireUser,
 } from "@/lib/security/api-guard";
 import { supabaseServer } from "@/lib/supabase/server";
-import {
-  dailyTokenLimitForPlan,
-  FREE_DAILY_TOKENS,
-  nextResetIso,
-  TOKEN_COSTS,
-} from "@/lib/tokens";
+import { FREE_DAILY_TOKENS, getTokenUsage, TOKEN_COSTS } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function todayUtc() {
-  return new Date().toISOString().split("T")[0]!;
-}
 
 export async function GET(req: Request) {
   const authResult = await requireUser(req, "profile:stats");
@@ -47,13 +38,7 @@ export async function GET(req: Request) {
     totalCaptions = count;
   }
 
-  const date = todayUtc();
-  const { data: usageRow } = await supabaseServer
-    .from("usage")
-    .select("count")
-    .eq("user_id", userId)
-    .eq("date", date)
-    .maybeSingle();
+  const usage = await getTokenUsage(userId, plan);
 
   let referralsCount = 0;
   const { count: refCount, error: refErr } = await supabaseServer
@@ -85,11 +70,7 @@ export async function GET(req: Request) {
     };
   }
 
-  const tokensUsed = Math.max(0, usageRow?.count ?? 0);
-  const unlimited = hasUnlimitedTokens(userId);
-  const tokensLimit = unlimited ? null : dailyTokenLimitForPlan(plan);
-  const tokensRemaining =
-    tokensLimit === null ? null : Math.max(0, tokensLimit - tokensUsed);
+  const { tokensUsed, tokensLimit, tokensRemaining } = usage;
 
   return NextResponse.json({
     plan,
@@ -102,7 +83,9 @@ export async function GET(req: Request) {
     tokensLimit,
     tokensRemaining,
     tokenCosts: TOKEN_COSTS,
-    resetAt: nextResetIso(),
+    resetAt: usage.resetAt,
+    limitWindow: usage.limitWindow,
+    bonusBalance: usage.bonusBalance,
     referralsCount,
     abSummary,
     isAdmin: await resolveIsClerkAdmin(userId),
