@@ -323,9 +323,16 @@ function ensureTerminalPunctuationOnBody(body: string): string {
   // with a question word), use "?". Otherwise default to ".".
   const paragraphs = body.split(/\n{2,}/);
   const fixed = paragraphs.map((para) => {
-    const trimmed = para.trimEnd();
+    // A paragraph that ends in emoji needs no period: drop one if present.
+    const trimmed = para
+      .trimEnd()
+      .replace(/([\p{Extended_Pictographic}\u{FE0F}\u{1F3FB}-\u{1F3FF}])\s*\.$/u, "$1");
     if (!trimmed) return trimmed;
-    const lastChar = trimmed.slice(-1);
+    // Compare whole code points (emoji are two UTF-16 units).
+    const lastChar = Array.from(trimmed).pop() ?? "";
+    if (/[\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/u.test(lastChar)) {
+      return trimmed;
+    }
     // Inline hashtags at the end (TikTok style): never add "." after "#tag".
     if (/#[\p{L}\p{N}_]+$/u.test(trimmed)) {
       return trimmed;
