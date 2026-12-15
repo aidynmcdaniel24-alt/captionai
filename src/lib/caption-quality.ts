@@ -62,6 +62,17 @@ const SPAM_HASHTAGS = new Set([
   "#explorepage",
 ]);
 
+/**
+ * Deletes generic spam hashtags in place (no extra AI call needed).
+ * Only touches whole tags, so "#lovebaking" stays.
+ */
+export function removeSpamHashtags(caption: string): string {
+  return caption
+    .replace(/#[\p{L}\p{N}_]+/gu, (tag) => (SPAM_HASHTAGS.has(tag.toLowerCase()) ? "" : tag))
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+$/gm, "");
+}
+
 function hashtagsIn(text: string): string[] {
   return text.match(/#[\p{L}\p{N}_]+/gu) ?? [];
 }
@@ -128,11 +139,6 @@ export function findCaptionIssues(
     const banned = BANNED_PHRASES.filter((p) => lower.includes(p));
     if (banned.length > 0) {
       problems.push(`uses banned cliché(s): ${banned.map((b) => `"${b}"`).join(", ")}`);
-    }
-
-    const spam = hashtagsIn(caption).filter((t) => SPAM_HASHTAGS.has(t.toLowerCase()));
-    if (spam.length > 0) {
-      problems.push(`uses generic spam hashtag(s) ${spam.join(", ")} — swap for tags about the topic`);
     }
 
     if (range) {

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { logAdminEvent } from "@/lib/admin-log";
 import { polishCaptions } from "@/lib/caption-formatter";
-import { findCaptionIssues, issueScore, issuesFeedback } from "@/lib/caption-quality";
+import {
+  findCaptionIssues,
+  issueScore,
+  issuesFeedback,
+  removeSpamHashtags,
+} from "@/lib/caption-quality";
 import { guardTopic } from "@/lib/content-moderation";
 import {
   computeCaptionScores,
@@ -623,6 +628,8 @@ function postProcessCaptions(captions: string[], platform: string): string[] {
 }
 
 const PARSE_RETRY_ATTEMPTS = 3;
+/** Skip the quality-repair call when the first generation already took this long. */
+const REPAIR_TIME_BUDGET_MS = 15_000;
 
 const STRICT_JSON_SYSTEM =
   "You write elite-level social media captions. Output must be a single JSON object only — no markdown fences, no commentary, no text before or after the JSON.";
@@ -688,6 +695,7 @@ async function generateParsedCaptions(
   brandVoiceBlock: string | null,
   userId: string
 ): Promise<ParsedCaptionResponse | null> {
+  const startedAt = Date.now();
   let first: ParsedCaptionResponse | null = null;
   for (let attempt = 0; attempt < PARSE_RETRY_ATTEMPTS; attempt++) {
     const content = await fetchCaptionsFromGroq(
@@ -713,12 +721,18 @@ async function generateParsedCaptions(
     });
   }
   if (!first) return null;
+  first = { ...first, captions: first.captions.map(removeSpamHashtags) };
 
   // Quality gate: invented numbers, banned clichés, wrong hashtag count,
   // duplicate openers. One repair attempt with the exact problems listed;
   // keep whichever batch has fewer problems.
   const firstIssues = findCaptionIssues(first.captions, topic, platform);
   if (firstIssues.length === 0) return first;
+  // Don't make people wait for a second AI call if the first was already slow.
+  if (Date.now() - startedAt > REPAIR_TIME_BUDGET_MS) {
+    console.info("[captions/generate] quality repair skipped (slow first call)");
+    return first;
+  }
 
   try {
     const retryContent = await fetchCaptionsFromGroq(
@@ -733,8 +747,9 @@ async function generateParsedCaptions(
       0,
       issuesFeedback(firstIssues)
     );
-    const retry = parseCaptionModelJson(retryContent, count);
-    if (!retry) return first;
+    const parsedRetry = parseCaptionModelJson(retryContent, count);
+    if (!parsedRetry) return first;
+    const retry = { ...parsedRetry, captions: parsedRetry.captions.map(removeSpamHashtags) };
     const retryIssues = findCaptionIssues(retry.captions, topic, platform);
     const useRetry = issueScore(retryIssues) < issueScore(firstIssues);
     console.info("[captions/generate] quality repair", {
