@@ -192,7 +192,7 @@ export async function GET(req: Request) {
     const completion = await withGroqRetry(() =>
       groq.chat.completions.create({
         ...groqChatParams(),
-        temperature: 0.85,
+        temperature: 0.75,
         max_tokens: groqMaxTokens(900),
         response_format: { type: "json_object" },
         messages: [

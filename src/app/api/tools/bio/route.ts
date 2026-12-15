@@ -4,6 +4,7 @@ import { getGroqClient } from "@/lib/groq-client";
 import { groqChatParams, groqMaxTokens } from "@/lib/groq-models";
 import { withGroqRetry } from "@/lib/groq-retry";
 import { sanitizeHashtagsInText } from "@/lib/hashtag-sanitize";
+import { NO_INVENTED_FACTS_RULE, removeSpamHashtags } from "@/lib/caption-quality";
 import {
   RATE_LIMITS,
   rateLimitByUserDurable,
@@ -26,7 +27,7 @@ function parseBio(raw: string): string | null {
     const b = j.bio?.trim();
     if (!b) return null;
     // Tidy any broken hashtags ("# tag", "#fall_events") that sneak into a bio.
-    return sanitizeHashtagsInText(b).trim() || null;
+    return removeSpamHashtags(sanitizeHashtagsInText(b)).trim() || null;
   } catch {
     return null;
   }
@@ -75,14 +76,14 @@ export async function POST(req: Request) {
     const completion = await withGroqRetry(() =>
       groq.chat.completions.create({
         ...groqChatParams(),
-        temperature: 0.8,
+        temperature: 0.7,
         max_tokens: groqMaxTokens(1200),
         response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
             content:
-              "You write social media PROFILE BIOS — the short blurb on someone's account, NOT a caption for a single post. A bio describes the ACCOUNT as a whole: who they are, what they offer, where, and what to do next. Output must be a single JSON object only — no markdown fences, no commentary, no text before or after the JSON. Always finish the bio — never cut off mid-sentence.",
+              "You write social media PROFILE BIOS — the short blurb on someone's account, NOT a caption for a single post. A bio describes the ACCOUNT as a whole: who they are, what they offer, where, and what to do next. Output must be a single JSON object only — no markdown fences, no commentary, no text before or after the JSON. Always finish the bio — never cut off mid-sentence. " + NO_INVENTED_FACTS_RULE,
           },
           {
             role: "user",

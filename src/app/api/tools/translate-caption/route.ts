@@ -17,6 +17,8 @@ import {
 import { sanitizeText } from "@/lib/security/sanitize";
 import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -25,7 +27,7 @@ function parseTranslated(raw: string): string | null {
   try {
     const j = JSON.parse(payload) as { translated?: string };
     const text = j.translated?.toString().trim();
-    return text && text.length <= 4000 ? text : null;
+    return text && text.length <= 4000 ? cleanCaptionOutput(text) : null;
   } catch {
     return null;
   }
@@ -76,13 +78,13 @@ export async function POST(req: Request) {
     const completion = await withGroqRetry(() =>
       groq.chat.completions.create({
         ...groqChatParams(),
-        temperature: 0.8,
+        temperature: 0.7,
         max_tokens: groqMaxTokens(900),
         messages: [
           {
             role: "system",
             content:
-              'You adapt social media captions from one platform\'s voice to another so they sound native on the destination platform. Reply with strict JSON only: {"translated":"..."}.',
+              'You adapt social media captions from one platform\'s voice to another so they sound native on the destination platform. Keep every fact from the original and add none. Reply with strict JSON only: {"translated":"..."}. ' + NO_INVENTED_FACTS_RULE,
           },
           {
             role: "user",

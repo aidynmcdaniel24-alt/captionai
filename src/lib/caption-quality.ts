@@ -1,7 +1,7 @@
 import { polishCaption } from "@/lib/caption-formatter";
 
 /** Prompt rule shared by every tool that writes caption text. */
-export const NO_INVENTED_FACTS_RULE = `NO INVENTED FACTS: never add numbers, prices, times, dates, statistics, percentages, names, awards, reviews or claims that the user did not give you. Use sensory or concrete details from the topic instead.`;
+export const NO_INVENTED_FACTS_RULE = `NO INVENTED FACTS: never add numbers, prices, times, dates, statistics, percentages, names, awards, reviews, follower counts, years in business or claims that the user did not give you. Never give people, customers, staff or pets a name unless the topic names them. Use sensory or concrete details from the topic instead.`;
 
 /** Final cleanup for any AI-written caption: drop spam tags, then the standard polish pass. */
 export function cleanCaptionOutput(text: string): string {

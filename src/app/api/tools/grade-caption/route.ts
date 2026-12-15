@@ -5,6 +5,7 @@ import { parseLenientJson } from "@/lib/groq-json";
 import { withGroqRetry } from "@/lib/groq-retry";
 import { sanitizeHashtagsInText } from "@/lib/hashtag-sanitize";
 import { HUMAN_VOICE_RULES, limitExclamations } from "@/lib/human-voice";
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
 import { isAnnualPlan } from "@/lib/plan";
 import {
   RATE_LIMITS,
@@ -95,7 +96,7 @@ total = sum of the five.
 
 ${HUMAN_VOICE_RULES}
 
-For the "improved" caption, apply the human-voice rules above. Make it genuinely sharper and more human — NOT just more enthusiastic or more exclamation marks.
+For the "improved" caption, apply the human-voice rules above. Keep every fact from the original and add none. ${NO_INVENTED_FACTS_RULE} Make it genuinely sharper and more human — NOT just more enthusiastic or more exclamation marks.
 
 IMPORTANT: If the original caption is already strong (roughly 85+), do NOT force a worse rewrite. In that case return the original caption (or a tiny, clearly-better tweak) as "improved" and say so in the tips (e.g. "Already strong — only minor polish.").
 
@@ -125,9 +126,9 @@ Return strict JSON:
 
     // Enforce human-voice rules on the suggested rewrite: at most one "!" and no
     // broken hashtags.
-    parsed.improved = sanitizeHashtagsInText(
+    parsed.improved = cleanCaptionOutput(sanitizeHashtagsInText(
       limitExclamations(parsed.improved, 1)
-    ).trim();
+    )).trim();
 
     return NextResponse.json({ grade: parsed, tokens: tokenInfoPayload(spend) });
   } catch (e) {

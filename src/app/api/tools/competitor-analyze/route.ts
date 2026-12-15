@@ -80,7 +80,7 @@ export async function POST(req: Request) {
         messages: [
           {
             role: "system",
-            content: `Analyze a competitor's social media caption. Return strict JSON:
+            content: `Analyze a competitor's social media caption. Base every point only on the caption text given — never guess their follower counts, results or engagement numbers. Return strict JSON:
 {
   "hookTechnique": "what hook technique they used",
   "emotionalTriggers": ["trigger1","trigger2"],
