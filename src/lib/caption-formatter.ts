@@ -434,6 +434,8 @@ export function polishCaption(raw: string): string {
   next = next.replace(/[ \t]{2,}/g, " ");
   // Emoji handling above can leave "fire 🔥 , then" — no space before , . ! ? ; :
   next = next.replace(/[ \t]+([,.!?;:])/g, "$1").trim();
+  // No period right after an emoji anywhere ("sunrise 💪. #fyp" → "sunrise 💪 #fyp").
+  next = next.replace(/([\p{Extended_Pictographic}\u{FE0F}\u{1F3FB}-\u{1F3FF}])\.(?=\s|$)/gu, "$1");
 
   text = tailHashtags ? `${next}\n\n${tailHashtags}` : next;
   return text;
