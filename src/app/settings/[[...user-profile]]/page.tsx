@@ -1,5 +1,5 @@
 import { SettingsQuickActions } from "@/components/SettingsQuickActions";
-import { UserProfile } from "@clerk/nextjs";
+import { SettingsUserProfile } from "@/components/settings/SettingsUserProfile";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -65,11 +65,7 @@ export default async function SettingsPage() {
         </div>
 
         <div className="flex justify-center">
-          <UserProfile
-            routing="path"
-            path="/settings"
-            appearance={userProfileAppearance}
-          />
+          <SettingsUserProfile appearance={userProfileAppearance} />
         </div>
       </div>
     </main>

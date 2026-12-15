@@ -244,7 +244,7 @@ export default function ProfilePage() {
               <div>
                 <dt className="text-xs uppercase tracking-wide text-zinc-500">Token usage</dt>
                 <dd className="mt-1 text-sm">
-                  <Link href="/usage" className="font-medium text-purple-700 hover:underline dark:text-purple-300">
+                  <Link href="/settings/usage" className="font-medium text-purple-700 hover:underline dark:text-purple-300">
                     View your 5-hour and weekly limits →
                   </Link>
                 </dd>

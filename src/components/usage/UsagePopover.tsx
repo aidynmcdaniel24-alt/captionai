@@ -1,0 +1,123 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { UsageWindow } from "@/lib/tokens-shared";
+import {
+  fetchUsage,
+  formatWhenShort,
+  percentUsed,
+  PLAN_NAME,
+  type UsageResponse,
+} from "@/components/usage/usage-format";
+
+function LimitRow({
+  title,
+  w,
+  barClass,
+  now,
+}: {
+  title: string;
+  w: UsageWindow;
+  barClass: string;
+  now: Date;
+}) {
+  const unlimited = w.limit === null;
+  const pct = percentUsed(w.used, w.limit);
+  const reset = w.resetsAt ? `Resets ${formatWhenShort(w.resetsAt, now)}` : "Starts on first use";
+  return (
+    <div className="py-2.5">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-semibold text-zinc-900 dark:text-zinc-100">{title}</span>
+        <span className="whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
+          {reset}
+          <span className="ml-2 font-medium tabular-nums text-zinc-700 dark:text-zinc-200">
+            {unlimited ? "Unlimited" : `${pct}%`}
+          </span>
+        </span>
+      </div>
+      <div
+        className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700"
+        role="progressbar"
+        aria-label={`${title} usage`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+      >
+        <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Compact "Plan usage limits" panel (like Claude's): 5-hour and weekly bars
+ * with reset time and percent, plus "See all" → Settings → Usage.
+ */
+export function UsagePopover({ onClose }: { onClose: () => void }) {
+  const [data, setData] = useState<UsageResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [now] = useState(() => new Date());
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchUsage().then((result) => {
+      if (cancelled) return;
+      setData(result.data);
+      setError(result.error);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-label="Plan usage limits"
+      className="absolute left-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-zinc-200 bg-white p-4 shadow-xl shadow-black/10 sm:left-auto sm:right-0 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/40"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-zinc-100 pb-2 dark:border-zinc-800">
+        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Plan usage limits{data ? ` · ${PLAN_NAME[data.plan]}` : ""}
+        </span>
+        <Link
+          href="/settings/usage"
+          onClick={onClose}
+          className="text-xs font-semibold text-zinc-800 hover:underline dark:text-zinc-100"
+        >
+          See all →
+        </Link>
+      </div>
+
+      {error ? <p className="pt-3 text-xs text-amber-700 dark:text-amber-300">{error}</p> : null}
+
+      {!data && !error ? (
+        <div className="space-y-3 pt-3" aria-busy>
+          <div className="h-8 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+          <div className="h-8 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+        </div>
+      ) : null}
+
+      {data ? (
+        <div className="pt-1">
+          <LimitRow title="5-hour limit" w={data.session} barClass="bg-amber-500" now={now} />
+          <LimitRow title="Weekly · all tools" w={data.week} barClass="bg-sky-500" now={now} />
+          {data.bonus.balance > 0 ? (
+            <p className="pt-1 text-xs text-purple-700 dark:text-purple-300">
+              +{data.bonus.balance.toLocaleString()} bonus credits (used first)
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

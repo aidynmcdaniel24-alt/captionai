@@ -219,7 +219,7 @@ export function TokenUpgradeModal({
               Wait for the reset
             </button>
             <Link
-              href="/usage"
+              href="/settings/usage"
               className="text-center text-xs font-medium text-purple-200/70 underline-offset-2 hover:text-white hover:underline"
             >
               See your usage

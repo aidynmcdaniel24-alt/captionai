@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { UsagePopover } from "@/components/usage/UsagePopover";
 import { isAnnualPlan } from "@/lib/plan";
 import { lowTokenWarningThreshold } from "@/lib/tokens-shared";
 
@@ -20,9 +21,41 @@ const WINDOW_LABEL: Record<"session" | "week" | "day", string> = {
   day: "today",
 };
 
+/** Wraps the badge in a button that opens the "Plan usage limits" popup. */
+function WithUsagePopover({ label, className, children }: { label: string; className: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={label}
+        className={className}
+      >
+        {children}
+      </button>
+      {open ? <UsagePopover onClose={close} /> : null}
+    </div>
+  );
+}
+
 /**
  * Compact token balance in the dashboard header. Shows the limit with the
- * least room left (5-hour session or week) and links to the full Usage page.
+ * least room left (5-hour session or week); click it for the usage popup.
  */
 export function TokenBalance({
   plan,
@@ -36,14 +69,14 @@ export function TokenBalance({
 
   if (unlimited) {
     return (
-      <Link
-        href="/usage"
+      <WithUsagePopover
+        label="Unlimited tokens — show usage limits"
         className="inline-flex items-center gap-2 rounded-full border border-purple-300/70 bg-gradient-to-r from-purple-100 to-fuchsia-100 px-3 py-1.5 text-xs font-semibold text-purple-900 shadow-sm transition hover:opacity-90 dark:border-purple-500/40 dark:from-purple-950/60 dark:to-fuchsia-950/60 dark:text-purple-100"
-        aria-label="Unlimited tokens — view usage"
       >
         <span aria-hidden>{isAnnualPlan(plan) ? "✨" : "♾️"}</span>
         <span>{isAnnualPlan(plan) ? "Annual — Unlimited" : "Unlimited tokens"}</span>
-      </Link>
+        <span aria-hidden className="text-[10px] opacity-70">▾</span>
+      </WithUsagePopover>
     );
   }
 
@@ -66,12 +99,11 @@ export function TokenBalance({
         : "from-emerald-500 via-teal-500 to-purple-500";
 
   return (
-    <Link
-      href="/usage"
-      className="flex w-full max-w-xs flex-col gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2 shadow-sm transition hover:border-purple-300 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900/80 dark:hover:border-purple-500/50"
-      aria-label={`${remaining} of ${tokensLimit} tokens left ${windowLabel} — view usage`}
+    <WithUsagePopover
+      label={`${remaining} of ${tokensLimit} tokens left ${windowLabel} — show usage limits`}
+      className="flex w-full max-w-xs flex-col gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-left shadow-sm transition hover:border-purple-300 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900/80 dark:hover:border-purple-500/50"
     >
-      <div className="flex items-center justify-between gap-3 text-xs font-medium">
+      <span className="flex items-center justify-between gap-3 text-xs font-medium">
         <span className="inline-flex items-center gap-1 text-zinc-700 dark:text-zinc-200">
           <span aria-hidden>🪙</span>
           <span className="tabular-nums">
@@ -84,29 +116,22 @@ export function TokenBalance({
           ) : null}
         </span>
         {low ? (
-          <span
-            className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
-            role="status"
-          >
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
             ⚠️ Low
           </span>
-        ) : null}
-      </div>
-      <div
-        className="relative h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={tokensLimit}
-        aria-valuenow={used}
-      >
-        <div
-          className={`h-full rounded-full bg-gradient-to-r ${barColor} transition-[width] duration-300`}
+        ) : (
+          <span aria-hidden className="text-[10px] text-zinc-400">▾</span>
+        )}
+      </span>
+      <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
+        <span
+          className={`block h-full rounded-full bg-gradient-to-r ${barColor} transition-[width] duration-300`}
           style={{ width: `${pct}%` }}
         />
-      </div>
-      <p className="text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">
+      </span>
+      <span className="text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">
         {low ? `⚠️ ${remaining} left ${windowLabel}` : `Left ${windowLabel}`}
-      </p>
-    </Link>
+      </span>
+    </WithUsagePopover>
   );
 }

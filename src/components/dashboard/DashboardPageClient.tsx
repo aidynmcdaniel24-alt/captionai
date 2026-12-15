@@ -1026,12 +1026,6 @@ export function DashboardPageClient() {
               History
             </Link>
             <Link
-              href="/usage"
-              className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 sm:flex-none dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              Usage
-            </Link>
-            <Link
               href="/profile"
               className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 sm:flex-none dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
