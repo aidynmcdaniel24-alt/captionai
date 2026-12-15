@@ -272,7 +272,7 @@ export default function UsagePage() {
               </p>
               {data.bonus.balance > 0 && data.bonus.expiresAt ? (
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Expire {formatWhen(data.bonus.expiresAt, now)}
+                  Expires {formatWhen(data.bonus.expiresAt, now)}
                 </p>
               ) : null}
             </div>
