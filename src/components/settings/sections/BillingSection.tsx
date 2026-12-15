@@ -81,11 +81,13 @@ export function BillingSection() {
   }
 
   const paid = info.plan !== "free";
-  const renewText = paid
-    ? info.cancelAtPeriodEnd
-      ? `Your subscription ends on ${longDate(info.nextBillingDate)}.`
-      : `Your subscription will auto renew on ${longDate(info.nextBillingDate)}.`
-    : "Upgrade for 3× the token limits and the Pro tools.";
+  const renewText = !paid
+    ? "Upgrade for 3× the token limits and the Pro tools."
+    : !info.nextBillingDate
+      ? "No Stripe subscription on file for this plan."
+      : info.cancelAtPeriodEnd
+        ? `Your subscription ends on ${longDate(info.nextBillingDate)}.`
+        : `Your subscription will auto renew on ${longDate(info.nextBillingDate)}.`;
 
   return (
     <div>
@@ -98,7 +100,7 @@ export function BillingSection() {
           </span>
           <div>
             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{PLAN_TITLE[info.plan]}</p>
-            {paid ? (
+            {paid && info.interval ? (
               <p className="text-sm text-zinc-600 dark:text-zinc-300">
                 {info.interval === "year" ? "Yearly" : "Monthly"}
                 {info.priceLabel ? ` · ${info.priceLabel}` : ""}

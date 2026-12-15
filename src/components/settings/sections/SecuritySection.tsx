@@ -12,7 +12,11 @@ export function SecuritySection() {
   const open = () => clerk.openUserProfile({ appearance: clerkAppearance(theme) });
 
   const twoFactorOn = Boolean(user?.twoFactorEnabled);
-  const connected = (user?.externalAccounts ?? []).map((a) => a.provider).filter(Boolean);
+  const PROVIDER_NAMES: Record<string, string> = { google: "Google", github: "GitHub", apple: "Apple", facebook: "Facebook", microsoft: "Microsoft" };
+  const connected = (user?.externalAccounts ?? [])
+    .map((a) => String(a.provider ?? "").replace(/^oauth_/, ""))
+    .filter(Boolean)
+    .map((p) => PROVIDER_NAMES[p] ?? p.charAt(0).toUpperCase() + p.slice(1));
 
   return (
     <div>
