@@ -1054,7 +1054,7 @@ export function DashboardPageClient() {
           >
             <span>
               ⛔ You&apos;ve hit your {limitName} limit. AI tools are paused
-              {resetLabel ? ` until it resets ` : " until it resets"}.
+              {resetLabel ? ` until it resets ${resetLabel}` : " until it resets"}.
             </span>
             <span className="flex shrink-0 gap-2">
               <Link
