@@ -120,7 +120,12 @@ const TOKEN_SKIP_REGEX =
 function normalizeWhitespaceAndUnicode(input: string): string {
   let text = input;
   // Strip BOM and zero-width characters that occasionally sneak in from the model.
-  text = text.replace(/[\u200B-\u200D\uFEFF]/g, "");
+  text = text.replace(/[\u200B\u200C\uFEFF]/g, "");
+  // Keep the joiner (U+200D) inside combined emoji like \uD83D\uDEB4\u200D\u2640\uFE0F or \uD83D\uDC69\u200D\uD83D\uDCBB; drop it elsewhere.
+  text = text.replace(
+    /(?<![\p{Extended_Pictographic}\u{FE0F}\u{1F3FB}-\u{1F3FF}])\u200D|\u200D(?!\p{Extended_Pictographic})/gu,
+    ""
+  );
   // Normalize non-breaking + thin spaces to regular spaces (but keep \n).
   text = text.replace(/[\u00A0\u2007\u202F\u2009\u200A\u2002\u2003\u205F]/g, " ");
   // Smart quotes → straight quotes.
