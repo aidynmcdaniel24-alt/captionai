@@ -8,22 +8,23 @@ import {
   formatWhenShort,
   percentUsed,
   PLAN_NAME,
+  usageColor,
   type UsageResponse,
 } from "@/components/usage/usage-format";
 
 function LimitRow({
   title,
   w,
-  barClass,
   now,
 }: {
   title: string;
   w: UsageWindow;
-  barClass: string;
   now: Date;
 }) {
   const unlimited = w.limit === null;
   const pct = percentUsed(w.used, w.limit);
+  const color = usageColor(pct);
+  const full = !unlimited && pct >= 100;
   const reset = w.resetsAt ? `Resets ${formatWhenShort(w.resetsAt, now)}` : "Starts on first use";
   return (
     <div className="py-2.5">
@@ -31,11 +32,16 @@ function LimitRow({
         <span className="font-semibold text-zinc-900 dark:text-zinc-100">{title}</span>
         <span className="whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
           {reset}
-          <span className="ml-2 font-medium tabular-nums text-zinc-700 dark:text-zinc-200">
+          <span className={`ml-2 font-medium tabular-nums ${color.text}`}>
             {unlimited ? "Unlimited" : `${pct}%`}
           </span>
         </span>
       </div>
+      {full ? (
+        <p className="mt-0.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+          Limit reached. AI tools are paused until it resets.
+        </p>
+      ) : null}
       <div
         className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700"
         role="progressbar"
@@ -44,7 +50,7 @@ function LimitRow({
         aria-valuemax={100}
         aria-valuenow={pct}
       >
-        <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full ${color.bar} transition-[width] duration-500`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -119,8 +125,8 @@ export function UsagePopover({
 
       {data ? (
         <div className="pt-1">
-          <LimitRow title="5-hour limit" w={data.session} barClass="bg-amber-500" now={now} />
-          <LimitRow title="Weekly · all tools" w={data.week} barClass="bg-sky-500" now={now} />
+          <LimitRow title="5-hour limit" w={data.session} now={now} />
+          <LimitRow title="Weekly · all tools" w={data.week} now={now} />
           <div className="flex items-center justify-between gap-2 pt-1 text-xs">
             <span className="text-purple-700 dark:text-purple-300">
               {data.bonus.balance > 0 ? `+${data.bonus.balance.toLocaleString()} bonus credits (used first)` : ""}

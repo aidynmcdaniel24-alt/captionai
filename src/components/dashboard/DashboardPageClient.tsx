@@ -29,11 +29,7 @@ import type { CaptionRatingKey } from "@/lib/caption-rating-styles";
 import type { CaptionScore } from "@/lib/caption-score";
 import { friendlyError } from "@/lib/friendly-error";
 import { isAnnualPlan, isProPlan } from "@/lib/plan";
-import {
-  lowTokenWarningThreshold,
-  TOKEN_COSTS,
-  type TokenInfo,
-} from "@/lib/tokens-shared";
+import { TOKEN_COSTS, type TokenInfo } from "@/lib/tokens-shared";
 import {
   hasSeenOnboarding,
   WelcomeOnboardingModal,
@@ -915,12 +911,19 @@ export function DashboardPageClient() {
 
   // Low-balance banner for metered plans. Free (<50 left) upsells Pro;
   // Pro (<200 left) upsells Annual. Annual/admin (null limit) never warn.
+  // Same thresholds as the usage bars: red (low) at 90%+, hard stop at 100%.
+  const usedShare =
+    tokensLimit !== null && tokensLimit > 0 && tokensRemaining !== null
+      ? (tokensLimit - tokensRemaining) / tokensLimit
+      : 0;
+  const limitReached =
+    plan !== null && tokensLimit !== null && tokensRemaining !== null && tokensRemaining <= 0 && bonusBalance <= 0;
   const lowTokens =
-    (plan === "free" || plan === "pro") &&
-    tokensRemaining !== null &&
-    tokensLimit !== null &&
-    tokensRemaining > 0 &&
-    tokensRemaining <= lowTokenWarningThreshold(plan);
+    plan !== null && !limitReached && tokensRemaining !== null && tokensRemaining > 0 && usedShare >= 0.9;
+  const limitName = limitWindow === "week" ? "weekly" : limitWindow === "day" ? "daily" : "5-hour";
+  const resetLabel = resetAt
+    ? new Date(resetAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })
+    : null;
 
   if (plan === null) {
     return (
@@ -1043,6 +1046,36 @@ export function DashboardPageClient() {
             </div>
           </div>
         </div>
+
+        {limitReached ? (
+          <div
+            className="flex flex-col gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-950 sm:flex-row sm:items-center sm:justify-between dark:border-red-700/60 dark:bg-red-950/40 dark:text-red-100"
+            role="alert"
+          >
+            <span>
+              ⛔ You&apos;ve hit your {limitName} limit. AI tools are paused
+              {resetLabel ? ` until it resets ` : " until it resets"}.
+            </span>
+            <span className="flex shrink-0 gap-2">
+              <Link
+                href="/settings/usage#buy"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-red-900 px-4 py-1.5 text-xs font-semibold text-red-50 transition hover:bg-red-950"
+              >
+                Buy tokens
+              </Link>
+              {plan !== "annual" ? (
+                <button
+                  type="button"
+                  onClick={() => startCheckout(plan === "pro" ? "year" : "month")}
+                  disabled={checkoutLoading}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-red-900/30 px-4 py-1.5 text-xs font-semibold transition hover:bg-red-100 disabled:opacity-50 dark:hover:bg-red-900/40"
+                >
+                  {plan === "pro" ? "Upgrade to Annual" : "Upgrade to Pro"}
+                </button>
+              ) : null}
+            </span>
+          </div>
+        ) : null}
 
         {lowTokens ? (
           <div

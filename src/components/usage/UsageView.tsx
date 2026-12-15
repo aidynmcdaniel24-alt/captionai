@@ -10,6 +10,7 @@ import {
   formatWhen,
   percentUsed,
   PLAN_NAME,
+  usageColor,
   type UsageResponse,
 } from "@/components/usage/usage-format";
 
@@ -49,7 +50,7 @@ function UsageRow({
       : `Now: day ${Math.min(WEEK_DAYS, Math.floor((now.getTime() - start) / 86_400_000) + 1)} of ${WEEK_DAYS}`
     : null;
   const subtitle = started ? `Resets ${formatWhen(w.resetsAt!, now)}` : "Starts when you use an AI tool";
-  const barColor = pct >= 90 ? "bg-rose-500" : pct >= 75 ? "bg-amber-500" : "bg-purple-600";
+  const barColor = usageColor(pct).bar;
 
   return (
     <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-[170px_1fr_64px] sm:items-center sm:gap-6">

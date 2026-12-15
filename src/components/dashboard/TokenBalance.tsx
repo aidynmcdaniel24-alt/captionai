@@ -1,8 +1,8 @@
 "use client";
 
+import { usageColor } from "@/components/usage/usage-format";
 import { UsagePopoverTrigger } from "@/components/usage/UsagePopoverTrigger";
 import { isAnnualPlan } from "@/lib/plan";
-import { lowTokenWarningThreshold } from "@/lib/tokens-shared";
 
 type Props = {
   plan: "free" | "pro" | "annual" | null;
@@ -54,16 +54,12 @@ export function TokenBalance({
   const remaining =
     typeof tokensRemaining === "number" ? tokensRemaining : Math.max(0, tokensLimit - tokensUsed);
   const used = Math.min(tokensLimit, Math.max(0, tokensUsed));
-  const pct = tokensLimit > 0 ? Math.min(100, Math.round((used / tokensLimit) * 100)) : 100;
-  const low = remaining <= lowTokenWarningThreshold(plan);
+  const pct = tokensLimit > 0 ? Math.min(100, Math.floor((used / tokensLimit) * 100)) : 100;
+  // Same rule as the bars: "low" in the red zone (90%+).
+  const low = pct >= 90;
   const windowLabel = WINDOW_LABEL[limitWindow ?? "session"];
 
-  const barColor =
-    pct >= 90
-      ? "from-rose-500 via-red-500 to-orange-500"
-      : pct >= 75
-        ? "from-amber-500 via-orange-500 to-rose-500"
-        : "from-emerald-500 via-teal-500 to-purple-500";
+  const barColor = usageColor(pct).bar;
 
   return (
     <UsagePopoverTrigger
@@ -84,7 +80,7 @@ export function TokenBalance({
         </span>
         {low ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
-            ⚠️ Low
+            {remaining <= 0 ? "⛔ Limit" : "⚠️ Low"}
           </span>
         ) : (
           <span aria-hidden className="text-[10px] text-zinc-400">▾</span>
@@ -92,12 +88,16 @@ export function TokenBalance({
       </span>
       <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
         <span
-          className={`block h-full rounded-full bg-gradient-to-r ${barColor} transition-[width] duration-300`}
+          className={`block h-full rounded-full ${barColor} transition-[width] duration-300`}
           style={{ width: `${pct}%` }}
         />
       </span>
       <span className="text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">
-        {low ? `⚠️ ${remaining} left ${windowLabel}` : `Left ${windowLabel}`}
+        {remaining <= 0
+          ? "Limit reached — paused until reset"
+          : low
+            ? `⚠️ ${remaining} left ${windowLabel}`
+            : `Left ${windowLabel}`}
       </span>
     </UsagePopoverTrigger>
   );

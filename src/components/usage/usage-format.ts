@@ -45,7 +45,8 @@ export function formatElapsed(ms: number): string {
 
 export function percentUsed(used: number, limit: number | null): number {
   if (limit === null || limit <= 0) return 0;
-  return Math.min(100, Math.round((used / limit) * 100));
+  // Floor so "100%" only shows when the limit is truly used up.
+  return Math.min(100, Math.floor((used / limit) * 100));
 }
 
 export async function fetchUsage(): Promise<{ data: UsageResponse | null; error: string | null }> {
@@ -57,4 +58,15 @@ export async function fetchUsage(): Promise<{ data: UsageResponse | null; error:
   } catch {
     return { data: null, error: "Couldn't load your usage. Try again in a moment." };
   }
+}
+
+/**
+ * One color rule for every usage bar and ring:
+ * blue under 45%, yellow from 45% to 89%, red at 90% and up.
+ * (Literal class names so Tailwind keeps them.)
+ */
+export function usageColor(pct: number): { bar: string; stroke: string; text: string } {
+  if (pct >= 90) return { bar: "bg-red-500", stroke: "stroke-red-500", text: "text-red-600 dark:text-red-400" };
+  if (pct >= 45) return { bar: "bg-yellow-400", stroke: "stroke-yellow-400", text: "text-yellow-700 dark:text-yellow-300" };
+  return { bar: "bg-blue-500", stroke: "stroke-blue-500", text: "text-zinc-700 dark:text-zinc-200" };
 }

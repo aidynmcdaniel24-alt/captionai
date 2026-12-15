@@ -1,5 +1,6 @@
 "use client";
 
+import { usageColor } from "@/components/usage/usage-format";
 import { UsagePopoverTrigger } from "@/components/usage/UsagePopoverTrigger";
 
 /**
@@ -17,11 +18,13 @@ export function UsageRing({
   const pct =
     unlimited || !tokensLimit || tokensUsed === null
       ? 0
-      : Math.min(100, Math.max(0, Math.round((tokensUsed / tokensLimit) * 100)));
+      : Math.min(100, Math.max(0, Math.floor((tokensUsed / tokensLimit) * 100)));
   const r = 7;
   const circumference = 2 * Math.PI * r;
-  const stroke = pct >= 90 ? "stroke-rose-500" : "stroke-amber-500";
-  const label = unlimited ? "Usage: unlimited — show usage limits" : `Usage: ${pct}% used — show usage limits`;
+  const stroke = usageColor(pct).stroke;
+  const label = unlimited ? "Usage: unlimited — show usage limits" : pct >= 100
+      ? "Usage limit reached — show usage limits"
+      : `Usage: ${pct}% used — show usage limits`;
 
   return (
     <UsagePopoverTrigger
