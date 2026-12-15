@@ -78,9 +78,9 @@ export function BuyCredits({ onPurchased }: { onPurchased: () => void }) {
   };
 
   return (
-    <section id="buy" className="scroll-mt-6 border-b border-zinc-200 py-4">
+    <section id="buy" className="scroll-mt-6 border-b border-zinc-200 dark:border-zinc-800 py-4">
       <h3 className="text-sm font-semibold">Buy more tokens</h3>
-      <p className="mt-0.5 text-xs text-zinc-500">
+      <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
         One-time packs. They&apos;re added to your bonus credits, used first, and never expire.
       </p>
 
@@ -88,7 +88,9 @@ export function BuyCredits({ onPurchased }: { onPurchased: () => void }) {
         <p
           role="status"
           className={`mt-3 rounded-lg px-3 py-2 text-sm ${
-            notice.kind === "ok" ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"
+            notice.kind === "ok"
+              ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+              : "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
           }`}
         >
           {notice.text}
@@ -102,18 +104,18 @@ export function BuyCredits({ onPurchased }: { onPurchased: () => void }) {
             type="button"
             disabled={loading !== null}
             onClick={() => void buy(pack.id)}
-            className="flex flex-col items-start rounded-xl border border-zinc-200 bg-white p-3 text-left transition hover:border-purple-400 hover:shadow-sm disabled:opacity-60"
+            className="flex flex-col items-start rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 text-left transition hover:border-purple-400 hover:shadow-sm disabled:opacity-60"
           >
             <span className="flex w-full items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-zinc-900">{pack.label}</span>
+              <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{pack.label}</span>
               {"tag" in pack ? (
-                <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[10px] font-semibold text-purple-800">
+                <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[10px] font-semibold text-purple-800 dark:bg-purple-950/60 dark:text-purple-200">
                   {pack.tag}
                 </span>
               ) : null}
             </span>
-            <span className="mt-1 text-lg font-bold tabular-nums text-zinc-900">{formatUsd(pack.priceCents)}</span>
-            <span className="mt-1 text-xs font-medium text-purple-700">
+            <span className="mt-1 text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{formatUsd(pack.priceCents)}</span>
+            <span className="mt-1 text-xs font-medium text-purple-700 dark:text-purple-300">
               {loading === pack.id ? "Opening checkout…" : "Buy"}
             </span>
           </button>

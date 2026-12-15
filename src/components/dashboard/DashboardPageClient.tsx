@@ -36,7 +36,7 @@ import {
 } from "@/components/dashboard/WelcomeOnboardingModal";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { UserButton } from "@clerk/nextjs";
+import { ProfileMenu } from "@/components/ProfileMenu";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -987,20 +987,7 @@ export function DashboardPageClient() {
               <div className="sm:hidden">
                 <ThemeToggle />
               </div>
-              {/* Bigger profile: larger avatar, plus your name on wider screens. */}
-              <UserButton
-                userProfileUrl="/settings"
-                userProfileMode="navigation"
-                showName
-                appearance={{
-                  elements: {
-                    avatarBox: "h-11! w-11! ring-2 ring-purple-500/40",
-                    userButtonTrigger: "rounded-full px-1 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800",
-                    userButtonOuterIdentifier:
-                      "hidden pr-1 text-sm! font-semibold! text-zinc-800! sm:block dark:text-zinc-100!",
-                  },
-                }}
-              />
+              <ProfileMenu plan={plan} />
             </div>
           </div>
 

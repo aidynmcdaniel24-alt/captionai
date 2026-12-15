@@ -4,7 +4,8 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { friendlyError } from "@/lib/friendly-error";
-import { UserButton, useUser } from "@clerk/nextjs";
+import { useUser } from "@clerk/nextjs";
+import { ProfileMenu } from "@/components/ProfileMenu";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -266,7 +267,7 @@ export function HistoryPageClient() {
             >
               Profile
             </Link>
-            <UserButton userProfileUrl="/settings" userProfileMode="navigation" />
+            <ProfileMenu plan={plan} />
           </div>
         </div>
 

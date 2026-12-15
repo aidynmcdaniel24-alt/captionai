@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   }
 
   const baseUrl = getAppUrl(req);
-  const returnUrl = `${baseUrl}/profile`;
+  const returnUrl = `${baseUrl}/settings/billing`;
 
   try {
     const portal = await stripe.billingPortal.sessions.create({
