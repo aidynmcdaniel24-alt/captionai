@@ -41,6 +41,7 @@ const BANNED_PHRASES = [
   "smash that like button",
   "elevate your",
   "next level",
+  "stop scrolling",
 ];
 
 /** Platform → allowed hashtag count range [min, max]. */

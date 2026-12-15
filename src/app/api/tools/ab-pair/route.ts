@@ -15,6 +15,7 @@ import {
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
 import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
+import { HUMAN_VOICE_RULES, limitExclamations } from "@/lib/human-voice";
 import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
@@ -62,8 +63,8 @@ function parsePair(
       return null;
     }
     return {
-      a: cleanCaptionOutput(a),
-      b: cleanCaptionOutput(b),
+      a: cleanCaptionOutput(limitExclamations(a, 1)),
+      b: cleanCaptionOutput(limitExclamations(b, 1)),
       styleA: normalizeStyle(j.styleA),
       styleB: normalizeStyle(j.styleB),
     };
@@ -122,7 +123,7 @@ export async function POST(req: Request) {
           {
             role: "system",
             content:
-              "You write social media captions for A/B testing. Output must be a single JSON object only — no markdown fences, no commentary, no text before or after the JSON.",
+              `You write social media captions for A/B testing. Output must be a single JSON object only — no markdown fences, no commentary, no text before or after the JSON.\n\nStory-based means a small moment of tasting, making or using the thing in the topic — never invented events, people, pets, history or origin stories. Never open with "Stop scrolling" or alarm emojis.\n\n${HUMAN_VOICE_RULES}`,
           },
           {
             role: "user",
