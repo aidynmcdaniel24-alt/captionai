@@ -180,6 +180,7 @@ export default function UsagePage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch; state is set after the response arrives
     void load();
     const refresh = setInterval(() => void load(), 60_000);
     const tick = setInterval(() => setNow(new Date()), 30_000);
