@@ -967,7 +967,7 @@ export function DashboardPageClient() {
     <main className={`${shell} px-4 py-6 sm:px-6 sm:py-8`}>
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 sm:gap-6">
         <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm backdrop-blur sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
-          <div className="flex min-w-0 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center justify-between gap-3 sm:w-full">
             <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/"
@@ -983,9 +983,24 @@ export function DashboardPageClient() {
                 <h1 className="truncate text-xl font-semibold sm:text-3xl">AI Caption Studio</h1>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2 sm:hidden">
-              <ThemeToggle />
-              <UserButton userProfileUrl="/settings" userProfileMode="navigation" />
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="sm:hidden">
+                <ThemeToggle />
+              </div>
+              {/* Bigger profile: larger avatar, plus your name on wider screens. */}
+              <UserButton
+                userProfileUrl="/settings"
+                userProfileMode="navigation"
+                showName
+                appearance={{
+                  elements: {
+                    avatarBox: "h-11 w-11 ring-2 ring-purple-500/40",
+                    userButtonTrigger: "rounded-full px-1 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800",
+                    userButtonOuterIdentifier:
+                      "hidden pr-1 text-sm font-semibold text-zinc-800 sm:block dark:text-zinc-100",
+                  },
+                }}
+              />
             </div>
           </div>
 
@@ -1036,14 +1051,18 @@ export function DashboardPageClient() {
               Profile
             </Link>
             <Link
+              href="/settings"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 sm:flex-none dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <span aria-hidden>⚙️</span>
+              Settings
+            </Link>
+            <Link
               href="/affiliate"
               className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-800 transition hover:bg-zinc-100 sm:flex-none dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               Affiliate
             </Link>
-            <div className="hidden sm:block">
-              <UserButton userProfileUrl="/settings" userProfileMode="navigation" />
-            </div>
           </div>
         </div>
 
