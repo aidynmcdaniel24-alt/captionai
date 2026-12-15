@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type Ref } from "react";
 import type { UsageWindow } from "@/lib/tokens-shared";
 import {
   fetchUsage,
@@ -54,7 +54,15 @@ function LimitRow({
  * Compact "Plan usage limits" panel (like Claude's): 5-hour and weekly bars
  * with reset time and percent, plus "See all" → Settings → Usage.
  */
-export function UsagePopover({ onClose }: { onClose: () => void }) {
+export function UsagePopover({
+  onClose,
+  style,
+  panelRef,
+}: {
+  onClose: () => void;
+  style?: CSSProperties;
+  panelRef?: Ref<HTMLDivElement>;
+}) {
   const [data, setData] = useState<UsageResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now] = useState(() => new Date());
@@ -81,9 +89,11 @@ export function UsagePopover({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
       aria-label="Plan usage limits"
-      className="absolute left-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-zinc-200 bg-white p-4 shadow-xl shadow-black/10 sm:left-auto sm:right-0 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/40"
+      style={style}
+      className="fixed z-[100] w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-zinc-200 bg-white p-4 shadow-xl shadow-black/10 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/40"
     >
       <div className="flex items-center justify-between gap-3 border-b border-zinc-100 pb-2 dark:border-zinc-800">
         <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">

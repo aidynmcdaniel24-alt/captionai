@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { UsagePopover } from "@/components/usage/UsagePopover";
 import { isAnnualPlan } from "@/lib/plan";
 import { lowTokenWarningThreshold } from "@/lib/tokens-shared";
@@ -21,26 +22,53 @@ const WINDOW_LABEL: Record<"session" | "week" | "day", string> = {
   day: "today",
 };
 
-/** Wraps the badge in a button that opens the "Plan usage limits" popup. */
+const POPOVER_WIDTH = 320;
+
+/** Where to put the popup: just under the badge, kept inside the screen. */
+function popoverPosition(button: HTMLElement): CSSProperties {
+  const rect = button.getBoundingClientRect();
+  const width = Math.min(POPOVER_WIDTH, window.innerWidth - 32);
+  const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
+  return { top: rect.bottom + 8, left };
+}
+
+/**
+ * Wraps the badge in a button that opens the "Plan usage limits" popup.
+ * The popup is portaled to <body> so headers and tab bars can't cover it.
+ */
 function WithUsagePopover({ label, className, children }: { label: string; className: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const [position, setPosition] = useState<CSSProperties | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const open = position !== null;
+  const close = useCallback(() => setPosition(null), []);
 
   useEffect(() => {
     if (!open) return;
     const onPointer = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (buttonRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      setPosition(null);
+    };
+    const reposition = () => {
+      if (buttonRef.current) setPosition(popoverPosition(buttonRef.current));
     };
     document.addEventListener("pointerdown", onPointer);
-    return () => document.removeEventListener("pointerdown", onPointer);
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+    };
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative">
+    <>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={(e) => setPosition(open ? null : popoverPosition(e.currentTarget))}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={label}
@@ -48,8 +76,8 @@ function WithUsagePopover({ label, className, children }: { label: string; class
       >
         {children}
       </button>
-      {open ? <UsagePopover onClose={close} /> : null}
-    </div>
+      {position ? createPortal(<UsagePopover onClose={close} style={position} panelRef={panelRef} />, document.body) : null}
+    </>
   );
 }
 
