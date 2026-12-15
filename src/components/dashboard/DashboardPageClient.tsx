@@ -994,10 +994,10 @@ export function DashboardPageClient() {
                 showName
                 appearance={{
                   elements: {
-                    avatarBox: "h-11 w-11 ring-2 ring-purple-500/40",
+                    avatarBox: "h-11! w-11! ring-2 ring-purple-500/40",
                     userButtonTrigger: "rounded-full px-1 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                     userButtonOuterIdentifier:
-                      "hidden pr-1 text-sm font-semibold text-zinc-800 sm:block dark:text-zinc-100",
+                      "hidden pr-1 text-sm! font-semibold! text-zinc-800! sm:block dark:text-zinc-100!",
                   },
                 }}
               />
