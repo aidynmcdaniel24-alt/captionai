@@ -67,7 +67,7 @@ export function BuyCredits({ onPurchased }: { onPurchased: () => void }) {
       });
       const body = (await res.json()) as { url?: string; error?: string };
       if (res.ok && body.url) {
-        window.location.href = body.url;
+        window.location.assign(body.url);
         return;
       }
       setNotice({ kind: "warn", text: body.error ?? "Checkout is unavailable right now. Try again soon." });
