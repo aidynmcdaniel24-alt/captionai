@@ -23,6 +23,7 @@ import { IndustryTemplates } from "@/components/dashboard/IndustryTemplates";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { TokenBalance } from "@/components/dashboard/TokenBalance";
 import { TokenCounter } from "@/components/dashboard/TokenCounter";
+import { UsageRing } from "@/components/usage/UsageRing";
 import { TokenUpgradeModal } from "@/components/dashboard/TokenUpgradeModal";
 import type { CaptionRatingKey } from "@/lib/caption-rating-styles";
 import type { CaptionScore } from "@/lib/caption-score";
@@ -1209,6 +1210,8 @@ export function DashboardPageClient() {
                   {isLoading ? "Generating..." : "Generate captions"}
                 </button>
                 <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <span className="inline-flex items-center gap-2">
+                    <UsageRing tokensUsed={tokensUsed} tokensLimit={tokensLimit} />
                   {isProPlan(plan) ? (
                     <span
                       title="Pro and Annual subscribers get priority placement in the AI generation queue."
@@ -1220,6 +1223,7 @@ export function DashboardPageClient() {
                   ) : (
                     <span aria-hidden />
                   )}
+                  </span>
                   <TokenCounter
                     plan={plan}
                     tokensRemaining={tokensRemaining}
@@ -1360,6 +1364,8 @@ export function DashboardPageClient() {
                 {htLoading ? "Generating…" : "Generate hashtags"}
               </button>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <span className="inline-flex items-center gap-2">
+                  <UsageRing tokensUsed={tokensUsed} tokensLimit={tokensLimit} />
                 {plan === "pro" ? (
                   <span
                     title="Pro subscribers get priority placement in the AI generation queue."
@@ -1371,6 +1377,7 @@ export function DashboardPageClient() {
                 ) : (
                   <span aria-hidden />
                 )}
+                </span>
                 <TokenCounter
                   plan={plan}
                   tokensRemaining={tokensRemaining}
@@ -1459,6 +1466,8 @@ export function DashboardPageClient() {
                 {bioLoading ? "Writing…" : "Generate bio"}
               </button>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <span className="inline-flex items-center gap-2">
+                  <UsageRing tokensUsed={tokensUsed} tokensLimit={tokensLimit} />
                 {plan === "pro" ? (
                   <span
                     title="Pro subscribers get priority placement in the AI generation queue."
@@ -1470,6 +1479,7 @@ export function DashboardPageClient() {
                 ) : (
                   <span aria-hidden />
                 )}
+                </span>
                 <TokenCounter
                   plan={plan}
                   tokensRemaining={tokensRemaining}
@@ -1649,6 +1659,8 @@ export function DashboardPageClient() {
                 {abLoading ? "Generating…" : "Generate A/B pair"}
               </button>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <span className="inline-flex items-center gap-2">
+                  <UsageRing tokensUsed={tokensUsed} tokensLimit={tokensLimit} />
                 {plan === "pro" ? (
                   <span
                     title="Pro subscribers get priority placement in the AI generation queue."
@@ -1660,6 +1672,7 @@ export function DashboardPageClient() {
                 ) : (
                   <span aria-hidden />
                 )}
+                </span>
                 <TokenCounter
                   plan={plan}
                   tokensRemaining={tokensRemaining}

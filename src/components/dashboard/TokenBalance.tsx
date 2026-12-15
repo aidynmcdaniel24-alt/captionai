@@ -1,8 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { UsagePopover } from "@/components/usage/UsagePopover";
+import { UsagePopoverTrigger } from "@/components/usage/UsagePopoverTrigger";
 import { isAnnualPlan } from "@/lib/plan";
 import { lowTokenWarningThreshold } from "@/lib/tokens-shared";
 
@@ -22,65 +20,6 @@ const WINDOW_LABEL: Record<"session" | "week" | "day", string> = {
   day: "today",
 };
 
-const POPOVER_WIDTH = 320;
-
-/** Where to put the popup: just under the badge, kept inside the screen. */
-function popoverPosition(button: HTMLElement): CSSProperties {
-  const rect = button.getBoundingClientRect();
-  const width = Math.min(POPOVER_WIDTH, window.innerWidth - 32);
-  const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
-  return { top: rect.bottom + 8, left };
-}
-
-/**
- * Wraps the badge in a button that opens the "Plan usage limits" popup.
- * The popup is portaled to <body> so headers and tab bars can't cover it.
- */
-function WithUsagePopover({ label, className, children }: { label: string; className: string; children: ReactNode }) {
-  const [position, setPosition] = useState<CSSProperties | null>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const open = position !== null;
-  const close = useCallback(() => setPosition(null), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (buttonRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      setPosition(null);
-    };
-    const reposition = () => {
-      if (buttonRef.current) setPosition(popoverPosition(buttonRef.current));
-    };
-    document.addEventListener("pointerdown", onPointer);
-    window.addEventListener("resize", reposition);
-    window.addEventListener("scroll", reposition, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("resize", reposition);
-      window.removeEventListener("scroll", reposition, true);
-    };
-  }, [open]);
-
-  return (
-    <>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={(e) => setPosition(open ? null : popoverPosition(e.currentTarget))}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label={label}
-        className={className}
-      >
-        {children}
-      </button>
-      {position ? createPortal(<UsagePopover onClose={close} style={position} panelRef={panelRef} />, document.body) : null}
-    </>
-  );
-}
-
 /**
  * Compact token balance in the dashboard header. Shows the limit with the
  * least room left (5-hour session or week); click it for the usage popup.
@@ -97,14 +36,14 @@ export function TokenBalance({
 
   if (unlimited) {
     return (
-      <WithUsagePopover
+      <UsagePopoverTrigger
         label="Unlimited tokens — show usage limits"
         className="inline-flex items-center gap-2 rounded-full border border-purple-300/70 bg-gradient-to-r from-purple-100 to-fuchsia-100 px-3 py-1.5 text-xs font-semibold text-purple-900 shadow-sm transition hover:opacity-90 dark:border-purple-500/40 dark:from-purple-950/60 dark:to-fuchsia-950/60 dark:text-purple-100"
       >
         <span aria-hidden>{isAnnualPlan(plan) ? "✨" : "♾️"}</span>
         <span>{isAnnualPlan(plan) ? "Annual — Unlimited" : "Unlimited tokens"}</span>
         <span aria-hidden className="text-[10px] opacity-70">▾</span>
-      </WithUsagePopover>
+      </UsagePopoverTrigger>
     );
   }
 
@@ -127,7 +66,7 @@ export function TokenBalance({
         : "from-emerald-500 via-teal-500 to-purple-500";
 
   return (
-    <WithUsagePopover
+    <UsagePopoverTrigger
       label={`${remaining} of ${tokensLimit} tokens left ${windowLabel} — show usage limits`}
       className="flex w-full max-w-xs flex-col gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-left shadow-sm transition hover:border-purple-300 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900/80 dark:hover:border-purple-500/50"
     >
@@ -160,6 +99,6 @@ export function TokenBalance({
       <span className="text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">
         {low ? `⚠️ ${remaining} left ${windowLabel}` : `Left ${windowLabel}`}
       </span>
-    </WithUsagePopover>
+    </UsagePopoverTrigger>
   );
 }
