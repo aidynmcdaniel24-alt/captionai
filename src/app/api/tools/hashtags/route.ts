@@ -3,6 +3,7 @@ import { guardTopic } from "@/lib/content-moderation";
 import { getGroqClient } from "@/lib/groq-client";
 import { groqChatParams, groqMaxTokens } from "@/lib/groq-models";
 import { sanitizeHashtagList } from "@/lib/hashtag-sanitize";
+import { isSpamHashtag } from "@/lib/caption-quality";
 import { withGroqRetry } from "@/lib/groq-retry";
 import {
   RATE_LIMITS,
@@ -15,7 +16,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ function parseHashtags(raw: string): string[] | null {
     }
     // Strip spaces ("#SmallTown Charm" → "#SmallTownCharm") and underscores
     // ("#fall_events" → "#fallevents") from every tag, drop dupes/empties.
-    const cleaned = sanitizeHashtagList(j.hashtags).slice(0, 30);
+    const cleaned = sanitizeHashtagList(j.hashtags).filter((t) => !isSpamHashtag(t)).slice(0, 30);
     return cleaned.length ? cleaned : null;
   } catch {
     return null;
@@ -78,7 +79,7 @@ export async function POST(req: Request) {
     const completion = await withGroqRetry(() =>
       groq.chat.completions.create({
         ...groqChatParams(),
-        temperature: 0.85,
+        temperature: 0.7,
         max_tokens: groqMaxTokens(500),
         response_format: { type: "json_object" },
         messages: [
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
           },
           {
             role: "user",
-            content: `Generate ${count} relevant hashtags (with #) for the topic: "${topic}" on ${platform}. Mix broad-reach and niche tags. Return JSON exactly in this shape: {"hashtags":["#tag1","#tag2"]}`,
+            content: `Generate ${count} relevant hashtags (with #) for the topic: "${topic}" on ${platform}. Mix broad-reach and niche tags, all specific to this topic. Never use generic reach-bait tags like #instagood, #photooftheday, #love, #followforfollow, #viral. Return JSON exactly in this shape: {"hashtags":["#tag1","#tag2"]}`,
           },
         ],
       })
@@ -98,10 +99,12 @@ export async function POST(req: Request) {
     const content = completion.choices[0]?.message?.content ?? "";
     const hashtags = parseHashtags(content);
     if (!hashtags) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not parse hashtags." }, { status: 502 });
     }
     return NextResponse.json({ hashtags, tokens: tokenInfoPayload(spend) });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not generate hashtags.") },
       { status: 500 }

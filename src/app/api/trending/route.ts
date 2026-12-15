@@ -9,7 +9,7 @@ import {
   safeErrorMessage,
 } from "@/lib/security/api-guard";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -249,6 +249,7 @@ Return strict JSON with this exact shape: {"viral":["...","...","...","..."],"se
       tokens: tokenInfoPayload(spend),
     });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Trending failed."), categories: [] },
       { status: 500 }

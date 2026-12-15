@@ -15,7 +15,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -103,11 +103,13 @@ export async function POST(req: Request) {
       completion.choices[0]?.message?.content ?? ""
     );
     if (!parsed?.hookTechnique) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not analyze the caption." }, { status: 502 });
     }
 
     return NextResponse.json({ analysis: parsed, tokens: tokenInfoPayload(spend) });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not analyze the caption.") },
       { status: 500 }

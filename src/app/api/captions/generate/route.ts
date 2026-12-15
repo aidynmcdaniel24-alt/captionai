@@ -35,7 +35,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { supabaseServer } from "@/lib/supabase/server";
-import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 import { captionCountForPlan, isAnnualPlan } from "@/lib/plan";
 import {
   brandVoicePromptBlock,
@@ -848,9 +848,10 @@ export async function POST(req: Request) {
   const groq = getGroqClient();
   if (!groq) {
     await logAdminEvent("error", "groq key missing", { userId });
+    await refundTokens(userId, spend);
     return NextResponse.json(
       {
-        error: "Missing GROQ_API_KEY in environment variables.",
+        error: "Caption generation is temporarily unavailable. Please try again soon.",
         stage: "groq-key-read",
       },
       { status: 500 }
@@ -877,6 +878,7 @@ export async function POST(req: Request) {
 
     if (!parsed) {
       await logAdminEvent("error", "groq parse captions failed after retries", { userId });
+      await refundTokens(userId, spend);
       return NextResponse.json(
         { error: "AI response format was invalid. Please try again." },
         { status: 502 }
@@ -957,6 +959,7 @@ export async function POST(req: Request) {
       model: getGroqModel(),
       details,
     });
+    await refundTokens(userId, spend);
     return NextResponse.json(
       {
         error: "Could not generate AI captions right now. Please try again in a moment.",

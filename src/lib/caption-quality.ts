@@ -1,3 +1,13 @@
+import { polishCaption } from "@/lib/caption-formatter";
+
+/** Prompt rule shared by every tool that writes caption text. */
+export const NO_INVENTED_FACTS_RULE = `NO INVENTED FACTS: never add numbers, prices, times, dates, statistics, percentages, names, awards, reviews or claims that the user did not give you. Use sensory or concrete details from the topic instead.`;
+
+/** Final cleanup for any AI-written caption: drop spam tags, then the standard polish pass. */
+export function cleanCaptionOutput(text: string): string {
+  return polishCaption(removeSpamHashtags(text));
+}
+
 /**
  * Deterministic quality checks run on every generated caption batch.
  *
@@ -71,6 +81,11 @@ export function removeSpamHashtags(caption: string): string {
     .replace(/#[\p{L}\p{N}_]+/gu, (tag) => (SPAM_HASHTAGS.has(tag.toLowerCase()) ? "" : tag))
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+$/gm, "");
+}
+
+export function isSpamHashtag(tag: string): boolean {
+  const t = tag.trim().toLowerCase();
+  return SPAM_HASHTAGS.has(t.startsWith("#") ? t : `#${t}`);
 }
 
 function hashtagsIn(text: string): string[] {

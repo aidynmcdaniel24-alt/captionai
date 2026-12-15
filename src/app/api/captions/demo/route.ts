@@ -14,6 +14,8 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
+import { HUMAN_VOICE_RULES } from "@/lib/human-voice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +30,11 @@ Platform: "${platform}"
 Tone: "${tone}"
 
 Rules:
-- Include relevant hashtags at the end.
+- Open with a hook that is not "I" or the topic restated. Match the tone in every line.
+- Include a few relevant, topic-specific hashtags at the end (no generic tags like #instagood).
+- ${NO_INVENTED_FACTS_RULE}
+
+${HUMAN_VOICE_RULES}
 - Return valid JSON only with this exact shape:
 {"caption":"your caption here"}
 `;
@@ -95,7 +101,7 @@ export async function POST(req: Request) {
     const completion = await withGroqRetry(() =>
       groq.chat.completions.create({
         ...groqChatParams(),
-        temperature: 0.85,
+        temperature: 0.75,
         max_tokens: 1200,
         messages: [
           {
@@ -120,10 +126,10 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({ caption });
+    return NextResponse.json({ caption: cleanCaptionOutput(caption) });
   } catch (error) {
     return NextResponse.json(
-      { error: "Could not generate a caption right now.", details: safeErrorMessage(error, "AI service error.") },
+      { error: safeErrorMessage(error, "Could not generate a caption right now.") },
       { status: 500 }
     );
   }

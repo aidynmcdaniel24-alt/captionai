@@ -17,7 +17,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -119,6 +119,7 @@ Return strict JSON:
       completion.choices[0]?.message?.content ?? ""
     );
     if (!parsed?.improved || typeof parsed.total !== "number") {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not grade the caption." }, { status: 502 });
     }
 
@@ -130,6 +131,7 @@ Return strict JSON:
 
     return NextResponse.json({ grade: parsed, tokens: tokenInfoPayload(spend) });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not grade the caption.") },
       { status: 500 }

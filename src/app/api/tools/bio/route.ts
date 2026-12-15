@@ -15,7 +15,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -116,10 +116,12 @@ Return JSON exactly in this shape: {"bio":"the full bio text with \\n line break
     const content = completion.choices[0]?.message?.content ?? "";
     const bio = parseBio(content);
     if (!bio) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not parse bio." }, { status: 502 });
     }
     return NextResponse.json({ bio, tokens: tokenInfoPayload(spend) });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not generate bio.") },
       { status: 500 }

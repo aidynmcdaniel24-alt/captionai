@@ -15,7 +15,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,6 +100,7 @@ Exactly 5 broad, 5 medium, 5 niche, 3 trending. All tags lowercase with #. Expla
       completion.choices[0]?.message?.content ?? ""
     );
     if (!parsed?.broad?.length) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not build hashtag strategy." }, { status: 502 });
     }
 
@@ -110,6 +111,7 @@ Exactly 5 broad, 5 medium, 5 niche, 3 trending. All tags lowercase with #. Expla
       tokens: tokenInfoPayload(spend),
     });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not analyze hashtags.") },
       { status: 500 }

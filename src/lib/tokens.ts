@@ -214,6 +214,20 @@ export async function spendTokens(
 }
 
 /**
+ * Give tokens back when the AI call fails after we charged for it, so people
+ * never pay for an error. Best-effort: a failed refund is logged, not thrown.
+ */
+export async function refundTokens(userId: string, spend: SpendTokensResult): Promise<void> {
+  if (!spend.ok || spend.cost <= 0) return;
+  const { error } = await supabaseServer.rpc("refund_tokens", {
+    p_user_id: userId,
+    p_date: spend.date,
+    p_cost: spend.cost,
+  });
+  if (error) console.error("[tokens] refund_tokens failed:", error.message);
+}
+
+/**
  * Build the JSON shape that the dashboard expects whenever an AI route
  * returns a successful response. Keeps every call site consistent.
  */

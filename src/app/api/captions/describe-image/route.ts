@@ -16,7 +16,7 @@ import {
   readJsonWithLimit,
 } from "@/lib/security/request-size";
 import { isAllowedImageMime, sanitizeText } from "@/lib/security/sanitize";
-import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -135,6 +135,7 @@ export async function POST(req: Request) {
     const description =
       completion.choices[0]?.message?.content?.toString().trim() ?? "";
     if (!description) {
+      await refundTokens(userId, spend);
       return NextResponse.json(
         { error: "Could not describe this image. Try a different one." },
         { status: 502 }
@@ -153,6 +154,7 @@ export async function POST(req: Request) {
       tokens: tokenInfoPayload(spend),
     });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not analyze image.") },
       { status: 500 }

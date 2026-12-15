@@ -15,7 +15,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,11 +89,13 @@ export async function POST(req: Request) {
       .slice(0, 10);
 
     if (suggestions.length === 0) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not suggest emojis." }, { status: 502 });
     }
 
     return NextResponse.json({ suggestions, tokens: tokenInfoPayload(spend) });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not suggest emojis.") },
       { status: 500 }

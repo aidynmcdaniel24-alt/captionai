@@ -16,7 +16,8 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
+import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,7 +91,7 @@ ${bestTimeResearchBlock()}`,
           },
           {
             role: "user",
-            content: `Theme: "${theme}"\nPlatform: ${platform}\nTone: ${tone}\n\nGenerate 7 days of captions.`,
+            content: `Theme: "${theme}"\nPlatform: ${platform}\nTone: ${tone}\n\nGenerate 7 days of captions. ${NO_INVENTED_FACTS_RULE} No generic hashtags like #instagood.`,
           },
         ],
       })
@@ -99,13 +100,18 @@ ${bestTimeResearchBlock()}`,
     const parsed = parseLenientJson<{ days?: CalendarDay[] }>(
       completion.choices[0]?.message?.content ?? ""
     );
-    const days = parsed?.days?.filter((d) => d.caption)?.slice(0, 7) ?? [];
+    const days = (parsed?.days?.filter((d) => d.caption)?.slice(0, 7) ?? []).map((d) => ({
+      ...d,
+      caption: cleanCaptionOutput(d.caption),
+    }));
     if (days.length < 7) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not generate the full calendar." }, { status: 502 });
     }
 
     return NextResponse.json({ days, theme, platform, tone, tokens: tokenInfoPayload(spend) });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not generate calendar.") },
       { status: 500 }

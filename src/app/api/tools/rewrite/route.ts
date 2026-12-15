@@ -4,6 +4,7 @@ import { groqChatParams, groqMaxTokens } from "@/lib/groq-models";
 import { extractJsonPayload } from "@/lib/groq-json";
 import { withGroqRetry } from "@/lib/groq-retry";
 import { sanitizeHashtagsInText } from "@/lib/hashtag-sanitize";
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
 import { HUMAN_VOICE_RULES, limitExclamations } from "@/lib/human-voice";
 import { isProPlan } from "@/lib/plan";
 import {
@@ -17,7 +18,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { refundTokens, getPlan, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ function parseRewrite(raw: string): string | null {
     // Enforce the human-voice rules deterministically: at most one "!" and no
     // broken hashtags slipping through.
     text = limitExclamations(text, 1);
-    text = sanitizeHashtagsInText(text).trim();
+    text = cleanCaptionOutput(sanitizeHashtagsInText(text)).trim();
     return text || null;
   } catch {
     return null;
@@ -95,13 +96,13 @@ export async function POST(req: Request) {
         messages: [
           {
             role: "system",
-            content: `You rewrite social media captions. Reply with strict JSON only: {"rewritten":"..."}. Keep platform voice and hashtag placement correct.
+            content: `You rewrite social media captions. Reply with strict JSON only: {"rewritten":"..."}. Keep platform voice and hashtag placement correct. ${NO_INVENTED_FACTS_RULE} Keep every fact from the original; add none.
 
 ${HUMAN_VOICE_RULES}`,
           },
           {
             role: "user",
-            content: `Platform: ${platform}\nGoal: ${goal}\n\nOriginal caption:\n"""${caption}"""\n\nRewrite it following the human-voice rules above — punchier and genuinely better, not just more enthusiastic. Return JSON with key "rewritten" only.`,
+            content: `Platform: ${platform}\nGoal: ${goal}\n\nOriginal caption:\n"""${caption}"""\n\nRewrite it to meet the Goal above, following the human-voice rules — genuinely better, not just more enthusiastic. Return JSON with key "rewritten" only.`,
           },
         ],
       })
@@ -109,6 +110,7 @@ ${HUMAN_VOICE_RULES}`,
 
     const rewritten = parseRewrite(completion.choices[0]?.message?.content ?? "");
     if (!rewritten) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not rewrite the caption." }, { status: 502 });
     }
 
@@ -119,6 +121,7 @@ ${HUMAN_VOICE_RULES}`,
       tokens: tokenInfoPayload(spend),
     });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not rewrite the caption.") },
       { status: 500 }

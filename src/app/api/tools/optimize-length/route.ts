@@ -3,7 +3,7 @@ import { getGroqClient } from "@/lib/groq-client";
 import { groqChatParams, groqMaxTokens } from "@/lib/groq-models";
 import { extractJsonPayload } from "@/lib/groq-json";
 import { withGroqRetry } from "@/lib/groq-retry";
-import { getPlan } from "@/lib/tokens";
+import { refundTokens, getPlan } from "@/lib/tokens";
 import { isProPlan } from "@/lib/plan";
 import {
   RATE_LIMITS,
@@ -16,6 +16,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
 import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
@@ -54,7 +55,7 @@ function parseOptimized(raw: string): string | null {
     const j = JSON.parse(payload) as { caption?: string };
     const text = j.caption?.toString().trim();
     if (!text || text.length > CAPTION_MAX) return null;
-    return text;
+    return cleanCaptionOutput(text);
   } catch {
     return null;
   }
@@ -118,7 +119,7 @@ export async function POST(req: Request) {
           },
           {
             role: "user",
-            content: `Platform: ${platform}\nIdeal length: ${target.label}.\n${target.guidance}\n\nRewrite this caption to hit that ideal length without losing its hook or message. Keep it ready to paste:\n"""${caption}"""\n\nReturn JSON with key "caption" only.`,
+            content: `Platform: ${platform}\nIdeal length: ${target.label}.\n${target.guidance}\n\nRewrite this caption to hit that ideal length without losing its hook or message. Keep every fact from the original and add none (${NO_INVENTED_FACTS_RULE}). Keep it ready to paste:\n"""${caption}"""\n\nReturn JSON with key "caption" only.`,
           },
         ],
       })
@@ -127,6 +128,7 @@ export async function POST(req: Request) {
     const content = completion.choices[0]?.message?.content ?? "";
     const optimized = parseOptimized(content);
     if (!optimized) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not optimize the caption." }, { status: 502 });
     }
 
@@ -138,6 +140,7 @@ export async function POST(req: Request) {
       tokens: tokenInfoPayload(spend),
     });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not optimize the caption.") },
       { status: 500 }

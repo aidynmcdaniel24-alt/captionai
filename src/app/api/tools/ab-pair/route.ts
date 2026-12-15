@@ -14,7 +14,8 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { sanitizeText } from "@/lib/security/sanitize";
-import { spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
+import { cleanCaptionOutput, NO_INVENTED_FACTS_RULE } from "@/lib/caption-quality";
+import { refundTokens, spendTokens, TOKEN_COSTS, tokenInfoPayload } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +33,8 @@ const ALLOWED_STYLES = [
   "How-to",
 ] as const;
 type Style = (typeof ALLOWED_STYLES)[number];
+// "Statistic-driven" pushed the model to invent stats, so it is never offered.
+const PROMPT_STYLES = ALLOWED_STYLES.filter((s) => s !== "Statistic-driven");
 
 function normalizeStyle(value: unknown): Style {
   if (typeof value === "string") {
@@ -59,8 +62,8 @@ function parsePair(
       return null;
     }
     return {
-      a,
-      b,
+      a: cleanCaptionOutput(a),
+      b: cleanCaptionOutput(b),
       styleA: normalizeStyle(j.styleA),
       styleB: normalizeStyle(j.styleB),
     };
@@ -112,7 +115,7 @@ export async function POST(req: Request) {
     const completion = await withGroqRetry(() =>
       groq.chat.completions.create({
         ...groqChatParams(),
-        temperature: 0.95,
+        temperature: 0.8,
         max_tokens: groqMaxTokens(500),
         response_format: { type: "json_object" },
         messages: [
@@ -123,7 +126,7 @@ export async function POST(req: Request) {
           },
           {
             role: "user",
-            content: `Write TWO clearly different caption variants for the SAME post for A/B testing. Platform: ${platform}. Tone: ${tone}. Topic: "${topic}". The two variants MUST differ in hook, structure, or angle (not just word choice). Pick a different ARCHETYPE for each variant from this exact list: ${ALLOWED_STYLES.join(", ")}. Return JSON exactly in this shape: {"a":"variant A caption","b":"variant B caption","styleA":"<one of the archetypes>","styleB":"<one of the archetypes, different from styleA>"}. The styleA and styleB values must be copied verbatim from the list above with matching capitalization.`,
+            content: `Write TWO clearly different caption variants for the SAME post for A/B testing. Platform: ${platform}. Tone: ${tone}. Topic: "${topic}". The two variants MUST differ in hook, structure, or angle (not just word choice). Pick a different ARCHETYPE for each variant from this exact list: ${PROMPT_STYLES.join(", ")}. ${NO_INVENTED_FACTS_RULE} No generic hashtags like #instagood. Return JSON exactly in this shape: {"a":"variant A caption","b":"variant B caption","styleA":"<one of the archetypes>","styleB":"<one of the archetypes, different from styleA>"}. The styleA and styleB values must be copied verbatim from the list above with matching capitalization.`,
           },
         ],
       })
@@ -132,6 +135,7 @@ export async function POST(req: Request) {
     const content = completion.choices[0]?.message?.content ?? "";
     const pair = parsePair(content);
     if (!pair) {
+      await refundTokens(userId, spend);
       return NextResponse.json({ error: "Could not parse A/B pair." }, { status: 502 });
     }
     let styleB = pair.styleB;
@@ -147,6 +151,7 @@ export async function POST(req: Request) {
       tokens: tokenInfoPayload(spend),
     });
   } catch (e) {
+    await refundTokens(userId, spend);
     return NextResponse.json(
       { error: safeErrorMessage(e, "Could not generate A/B pair.") },
       { status: 500 }
