@@ -121,11 +121,18 @@ export function UsagePopover({
         <div className="pt-1">
           <LimitRow title="5-hour limit" w={data.session} barClass="bg-amber-500" now={now} />
           <LimitRow title="Weekly · all tools" w={data.week} barClass="bg-sky-500" now={now} />
-          {data.bonus.balance > 0 ? (
-            <p className="pt-1 text-xs text-purple-700 dark:text-purple-300">
-              +{data.bonus.balance.toLocaleString()} bonus credits (used first)
-            </p>
-          ) : null}
+          <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+            <span className="text-purple-700 dark:text-purple-300">
+              {data.bonus.balance > 0 ? `+${data.bonus.balance.toLocaleString()} bonus credits (used first)` : ""}
+            </span>
+            <Link
+              href="/settings/usage#buy"
+              onClick={onClose}
+              className="shrink-0 font-semibold text-purple-700 hover:underline dark:text-purple-300"
+            >
+              Buy more tokens
+            </Link>
+          </div>
         </div>
       ) : null}
     </div>

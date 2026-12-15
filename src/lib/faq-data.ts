@@ -51,7 +51,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "free-generations",
         q: "How many captions can I generate for free?",
-        a: "Free plan includes 100 tokens every 5 hours, up to 1,000 a week (a caption generation costs 10). Each generation gives you 3 caption options. Upgrade to Pro for 5× the weekly limit.",
+        a: "Free plan includes 100 tokens every 5 hours, up to 1,000 a week (a caption generation costs 10). Each generation gives you 3 caption options. Upgrade to Pro for 3× the limits, or buy a one-time token pack from $2.99.",
       },
       {
         id: "what-makes-different",
@@ -106,7 +106,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "monthly-vs-annual",
         q: "What is the difference between monthly and annual Pro?",
-        a: "Monthly Pro is $9/month. Annual Pro is $79/year which saves you 27% compared to paying monthly. Both include all Pro features; Annual also raises the daily token limit to 5,000.",
+        a: "Monthly Pro is $9/month. Annual Pro is $79/year which saves you 27% compared to paying monthly. Both include all Pro features; Annual also doubles the Pro token limits (600 per 5 hours, 6,000 a week).",
       },
       {
         id: "refunds",

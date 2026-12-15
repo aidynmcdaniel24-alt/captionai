@@ -37,7 +37,7 @@ const PLANS: {
     name: "Pro monthly",
     price: "$9",
     period: "/month",
-    blurb: "5,000 tokens a week, every advanced tool, cancel anytime.",
+    blurb: "3,000 tokens a week, every advanced tool, cancel anytime.",
     ctaSignedOut: { label: "Get started", href: "/sign-up" },
     ctaSignedIn: { label: "Upgrade monthly", href: "/upgrade?billing=month" },
     highlight: true,
@@ -48,7 +48,7 @@ const PLANS: {
     name: "Pro annual",
     price: "$79",
     period: "/year",
-    blurb: "25,000 tokens a week. Best value — save ~27% vs. monthly.",
+    blurb: "6,000 tokens a week. Best value — save ~27% vs. monthly.",
     ctaSignedOut: { label: "Get started", href: "/sign-up" },
     ctaSignedIn: { label: "Upgrade annual", href: "/upgrade?billing=annual" },
     accent: "border-emerald-300/60 dark:border-emerald-500/30",
@@ -63,8 +63,8 @@ type FeatureRow = {
 };
 
 const FEATURES: FeatureRow[] = [
-  { label: "Tokens per 5-hour session", free: "100", monthly: "400", annual: "2,000" },
-  { label: "Tokens per week", free: "1,000", monthly: "5,000", annual: "25,000" },
+  { label: "Tokens per 5-hour session", free: "100", monthly: "300", annual: "600" },
+  { label: "Tokens per week", free: "1,000", monthly: "3,000", annual: "6,000" },
   { label: "Caption options per generation", free: "3", monthly: "5", annual: "7" },
   { label: "Caption quality tier", free: "Standard", monthly: "Pro Boost", annual: "Elite" },
   { label: "All platforms (IG, TikTok, LinkedIn, X, FB…)", free: true, monthly: true, annual: true },
@@ -92,7 +92,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What's the difference between monthly and annual?",
-    a: "Pro monthly is $9/month and gives you 400 tokens per 5-hour session and 5,000 a week, plus all Pro tools. Pro annual is $79/year (about $6.58/month) and raises the limits to 2,000 per session and 25,000 a week, plus the Annual-only tools.",
+    a: "Pro monthly is $9/month and gives you 300 tokens per 5-hour session and 3,000 a week, plus all Pro tools. Pro annual is $79/year (about $6.58/month) and raises the limits to 600 per session and 6,000 a week, plus the Annual-only tools. Anyone can also buy one-time token packs (from $2.99) that never expire.",
   },
   {
     q: "Can I cancel anytime?",
@@ -287,8 +287,8 @@ export function PricingPage() {
                 Compare what each plan includes
               </h2>
               <p className="mt-3 text-base text-zinc-600 dark:text-zinc-400">
-                Everything on Free is also on Pro — Pro gives you 5× the weekly tokens and
-                unlocks the advanced tools. Annual raises it to 25,000 tokens a week.
+                Everything on Free is also on Pro — Pro gives you 3× the weekly tokens and
+                unlocks the advanced tools. Annual doubles that to 6,000 tokens a week.
               </p>
             </motion.div>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PLAN_LIMITS, SESSION_HOURS, WEEK_DAYS, type UsageWindow } from "@/lib/tokens-shared";
+import { BuyCredits } from "@/components/usage/BuyCredits";
 import {
   fetchUsage,
   formatElapsed,
@@ -232,6 +233,8 @@ export function UsageView() {
               ) : null}
             </div>
           </section>
+
+          <BuyCredits onPurchased={load} />
 
           <section className="border-b border-zinc-200 py-4">
             <h3 className="text-sm font-semibold">Where your tokens went this week</h3>

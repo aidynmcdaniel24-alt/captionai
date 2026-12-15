@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { ADMIN_EVENTS, logAdminEvent } from "@/lib/admin-log";
 import { commissionCentsFromPayment } from "@/lib/affiliate-commission";
+import { fulfillCreditPurchase, isCreditPurchase } from "@/lib/credits";
 import { sendProUpgradeEmail } from "@/lib/emails";
 import { readTextWithLimit } from "@/lib/security/request-size";
 import { shouldCreditAffiliateCommission } from "@/lib/stripe-mode";
@@ -188,6 +189,21 @@ export async function POST(req: Request) {
   }
 
   const errorResponse = await (async (): Promise<NextResponse | null> => {
+
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (isCreditPurchase(session)) {
+      // One-time token pack: grant bonus credits once (the success page may already have).
+      const result = await fulfillCreditPurchase(session);
+      if (result.status === "error") {
+        return NextResponse.json({ error: "Could not record credit purchase." }, { status: 500 });
+      }
+      return null;
+    }
+  }
 
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;

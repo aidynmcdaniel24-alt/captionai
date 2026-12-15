@@ -19,7 +19,7 @@ type Props = {
 };
 
 const PRO_BENEFITS: { icon: string; label: string }[] = [
-  { icon: "🪙", label: "4× the session limit, 5× the weekly limit" },
+  { icon: "🪙", label: "3× Free's 5-hour and weekly limits" },
   { icon: "📊", label: "Caption analytics dashboard" },
   { icon: "🖼️", label: "AI image-to-caption" },
   { icon: "📁", label: "Caption collections to stay organized" },
@@ -28,7 +28,7 @@ const PRO_BENEFITS: { icon: string; label: string }[] = [
 ];
 
 const ANNUAL_BENEFITS: { icon: string; label: string }[] = [
-  { icon: "⚡", label: "5× Pro's session and weekly limits" },
+  { icon: "⚡", label: "2× Pro's 5-hour and weekly limits" },
   { icon: "👑", label: "Elite quality — 7 caption options per generation" },
   { icon: "🏷️", label: "Hashtag Analyzer with full strategy" },
   { icon: "📝", label: "Caption Grader + Competitor Analyzer" },
@@ -103,10 +103,10 @@ export function TokenUpgradeModal({
     : "Upgrade to Pro";
   const heading = `You've hit your ${limitName}`;
   const defaultMessage = isAnnualUser
-    ? "Annual has the highest limits. Your tokens come back when the timer below runs out."
+    ? "Annual has the highest limits. Your tokens come back when the timer below runs out, or buy a token pack to keep going now."
     : isProUser
-    ? "Pro gives you plenty for steady posting. Annual has 5× the session and weekly limits for heavy weeks."
-    : "Free has a small 5-hour and weekly limit. Pro gives you 4× more per session and 5× more per week, plus analytics, image-to-caption and more.";
+    ? "Pro gives you plenty for steady posting. Annual doubles your limits for heavy weeks, or grab a one-time token pack."
+    : "Free has a small 5-hour and weekly limit. Pro gives you 3× more per session and per week, plus analytics, image-to-caption and more.";
 
   return (
     <div
@@ -188,7 +188,7 @@ export function TokenUpgradeModal({
                   {upgrading ? "Opening Stripe…" : "Upgrade to Annual — $79/year"}
                 </button>
                 <p className="text-center text-xs font-medium text-emerald-200/80">
-                  5× Pro&apos;s limits · best value (~27% off monthly)
+                  2× Pro&apos;s limits · best value (~27% off monthly)
                 </p>
               </>
             ) : (
@@ -211,6 +211,12 @@ export function TokenUpgradeModal({
                 </button>
               </>
             )}
+            <Link
+              href="/settings/usage#buy"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-purple-300/40 bg-white/5 px-6 py-2.5 text-sm font-semibold text-purple-100 transition hover:bg-white/10"
+            >
+              Buy more tokens — from $2.99
+            </Link>
             <button
               type="button"
               onClick={onClose}

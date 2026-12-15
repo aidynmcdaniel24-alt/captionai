@@ -23,7 +23,7 @@ export function LandingJsonLd() {
           "@type": "Offer",
           price: "0",
           priceCurrency: "USD",
-          description: "Free tier with 1,000 tokens a week; Pro (5,000 a week) and Annual (25,000 a week) plans available.",
+          description: "Free tier with 1,000 tokens a week; Pro (3,000 a week) and Annual (6,000 a week) plans available, plus one-time token packs.",
         },
         description:
           "AI caption generator for social media — create Instagram captions, TikTok captions, and LinkedIn captions with one click.",

@@ -40,9 +40,13 @@ export function isClerkAdminUser(userId: string | undefined): boolean {
   return ids.some((adminId) => adminId === normalized);
 }
 
-/** Admin accounts never spend daily tokens and have no cap (same as Pro for gating). */
+/**
+ * Admin accounts skip token limits only when ADMIN_UNLIMITED_TOKENS=true.
+ * Off by default so admins see the same limits and bars as their plan
+ * (top up with bonus credits via /api/admin/bonus instead).
+ */
 export function hasUnlimitedTokens(userId: string | undefined): boolean {
-  if (!userId) {
+  if (!userId || process.env.ADMIN_UNLIMITED_TOKENS?.trim() !== "true") {
     return false;
   }
   const normalized = normalizeClerkUserId(userId);

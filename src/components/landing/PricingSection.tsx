@@ -19,7 +19,7 @@ export function PricingSection() {
         >
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-white">Simple pricing</h2>
           <p className="mt-3 text-base text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
-            Start free with 1,000 tokens a week. Upgrade for 5,000 a week on Pro, or 25,000 a week on Annual.
+            Start free with 1,000 tokens a week. Upgrade for 3,000 a week on Pro, or 6,000 a week on Annual. Need more? Buy a token pack anytime.
           </p>
           <div className="mt-5 flex justify-center">
             <MoneyBackBadge />
@@ -95,12 +95,12 @@ export function PricingSection() {
                 $9<span className="text-lg font-normal text-zinc-500 dark:text-zinc-400">/month</span>
               </p>
               <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                5,000 tokens a week. Cancel anytime from your account.
+                3,000 tokens a week. Cancel anytime from your account.
               </p>
               <ul className="mt-8 flex flex-1 flex-col gap-4 text-sm text-zinc-800 dark:text-zinc-200">
                 <li className="flex gap-3">
                   <span className="text-purple-600 dark:text-purple-400">✓</span>
-                  <span>400 tokens per 5 hours · 5,000 a week</span>
+                  <span>300 tokens per 5 hours · 3,000 a week</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-purple-600 dark:text-purple-400">✓</span>
@@ -143,12 +143,12 @@ export function PricingSection() {
               $79<span className="text-lg font-normal text-zinc-500 dark:text-zinc-400">/year</span>
             </p>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-              25,000 tokens a week. Best value for daily creators.
+              6,000 tokens a week. Best value for daily creators.
             </p>
             <ul className="mt-8 flex flex-1 flex-col gap-4 text-sm text-zinc-800 dark:text-zinc-200">
               <li className="flex gap-3">
                 <span className="text-emerald-600 dark:text-emerald-400">✓</span>
-                <span>2,000 tokens per 5 hours · 25,000 a week</span>
+                <span>600 tokens per 5 hours · 6,000 a week</span>
               </li>
               <li className="flex gap-3">
                 <span className="text-emerald-600 dark:text-emerald-400">✓</span>

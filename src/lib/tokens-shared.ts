@@ -27,8 +27,8 @@ export const WEEK_DAYS = 7;
 
 export const PLAN_LIMITS: Record<PlanName, { session: number; week: number }> = {
   free: { session: 100, week: 1000 },
-  pro: { session: 400, week: 5000 },
-  annual: { session: 2000, week: 25000 },
+  pro: { session: 300, week: 3000 },
+  annual: { session: 600, week: 6000 },
 };
 
 export function planLimits(plan: PlanName | null | undefined): { session: number; week: number } {
@@ -123,3 +123,24 @@ export type TokenInfo = {
   resetAt?: string | null;
   bonusBalance?: number;
 };
+
+/**
+ * One-time token packs anyone can buy (Stripe Checkout, mode=payment).
+ * Bought tokens land as bonus credits: spent first, don't count toward the
+ * 5-hour or weekly limit, and don't expire.
+ */
+export const CREDIT_PACKS = [
+  { id: "small", tokens: 500, priceCents: 299, label: "500 tokens" },
+  { id: "medium", tokens: 1500, priceCents: 799, label: "1,500 tokens", tag: "Most popular" },
+  { id: "large", tokens: 4000, priceCents: 1799, label: "4,000 tokens", tag: "Best value" },
+] as const;
+
+export type CreditPackId = (typeof CREDIT_PACKS)[number]["id"];
+
+export function creditPack(id: unknown) {
+  return CREDIT_PACKS.find((p) => p.id === id) ?? null;
+}
+
+export function formatUsd(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
