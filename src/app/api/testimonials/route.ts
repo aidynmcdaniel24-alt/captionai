@@ -3,7 +3,7 @@ import { ADMIN_EVENTS, logAdminEvent } from "@/lib/admin-log";
 import {
   RATE_LIMITS,
   rateLimitByIp,
-  rateLimitByUser,
+  rateLimitByUserDurable,
   requireUser,
   safeErrorMessage,
 } from "@/lib/security/api-guard";
@@ -88,12 +88,38 @@ export async function POST(req: Request) {
   if (!authResult.ok) return authResult.response;
   const { userId } = authResult;
 
-  const rateLimited = rateLimitByUser(
+  // At most 3 attempts a day per account (survives cold starts).
+  const rateLimited = await rateLimitByUserDurable(
     userId,
     "testimonials:submit",
-    RATE_LIMITS.generalApi
+    { max: 3, windowMs: 24 * 60 * 60_000 },
+    "You've reached today's limit for reviews. Try again tomorrow."
   );
   if (rateLimited) return rateLimited;
+
+  // Anti-fake-review: only real users (at least one generation) can review,
+  // and each account gets one live or pending review.
+  const [{ count: generations }, { data: existingReviews }] = await Promise.all([
+    supabaseServer.from("caption_history").select("*", { count: "exact", head: true }).eq("user_id", userId),
+    supabaseServer
+      .from("testimonials")
+      .select("id, approved, rejection_reason")
+      .eq("user_id", userId)
+      .limit(20),
+  ]);
+  if (!generations) {
+    return NextResponse.json(
+      { error: "Try CaptionAI first — generate at least one caption, then share your review." },
+      { status: 403 }
+    );
+  }
+  const hasLiveOrPending = (existingReviews ?? []).some((r) => r.approved || !r.rejection_reason);
+  if (hasLiveOrPending) {
+    return NextResponse.json(
+      { error: "You've already shared a review. Thanks! Each account can post one." },
+      { status: 409 }
+    );
+  }
 
   const bodyResult = await readJsonWithLimit<SubmitBody>(
     req,

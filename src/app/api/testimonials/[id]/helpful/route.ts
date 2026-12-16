@@ -38,6 +38,15 @@ export async function POST(
     if (bodyResult.data?.action === "decrement") action = "decrement";
   }
 
+  // One helpful vote (and one undo) per visitor per review, so counts can't be pumped.
+  const voteLimited = await rateLimitByIpDurable(
+    req,
+    `testimonials:helpful:${action}:${id}`,
+    { max: 1, windowMs: 30 * 24 * 60 * 60_000 },
+    "You've already voted on this review."
+  );
+  if (voteLimited) return voteLimited;
+
   const rpcName =
     action === "increment"
       ? "testimonials_increment_helpful"
