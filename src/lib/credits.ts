@@ -48,3 +48,55 @@ export async function fulfillCreditPurchase(session: Stripe.Checkout.Session): P
   }
   return { status: data === true ? "granted" : "already", tokens: pack.tokens, userId };
 }
+
+/**
+ * Take back token-pack credits when the payment is refunded or disputed,
+ * so "buy, spend, then refund/chargeback" can't be used to get free tokens.
+ * Removes tokens in proportion to the money returned (never below 0) and
+ * logs it. Tokens already spent can't be recovered; the log flags the user.
+ */
+export async function reverseCreditPurchase(
+  stripe: Stripe,
+  paymentIntentId: string | null,
+  returnedCents: number,
+  reason: "refund" | "dispute"
+): Promise<{ removed: number } | null> {
+  if (!paymentIntentId || returnedCents <= 0) return null;
+  const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
+  if (pi.metadata?.kind !== "credits") return null;
+
+  const pack = creditPack(pi.metadata.pack);
+  const userId = pi.metadata.clerk_user_id ?? "";
+  if (!pack || !/^user_[A-Za-z0-9]{10,64}$/.test(userId)) return null;
+
+  const paid = pi.amount_received || pi.amount || pack.priceCents;
+  const tokensToRemove = Math.min(pack.tokens, Math.ceil((pack.tokens * returnedCents) / paid));
+
+  // Compare-and-set so a concurrent spend can't be overwritten.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data } = await supabaseServer
+      .from("bonus_credits")
+      .select("balance")
+      .eq("user_id", userId)
+      .maybeSingle<{ balance: number }>();
+    const current = data?.balance ?? 0;
+    const next = Math.max(0, current - tokensToRemove);
+    const { data: updated, error } = await supabaseServer
+      .from("bonus_credits")
+      .update({ balance: next, updated_at: new Date().toISOString(), note: `reversed (${reason})` })
+      .eq("user_id", userId)
+      .eq("balance", current)
+      .select("balance");
+    if (error) {
+      console.error("[credits] reverse failed:", error.message);
+      return null;
+    }
+    if ((updated?.length ?? 0) > 0 || !data) {
+      const removed = current - next;
+      console.warn("[credits] token pack reversed", { userId, reason, removed, shortfall: tokensToRemove - removed });
+      return { removed };
+    }
+  }
+  console.error("[credits] reverse gave up after retries", { userId });
+  return null;
+}

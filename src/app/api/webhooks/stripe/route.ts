@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { ADMIN_EVENTS, logAdminEvent } from "@/lib/admin-log";
 import { commissionCentsFromPayment } from "@/lib/affiliate-commission";
-import { fulfillCreditPurchase, isCreditPurchase } from "@/lib/credits";
+import { fulfillCreditPurchase, isCreditPurchase, reverseCreditPurchase } from "@/lib/credits";
 import { sendProUpgradeEmail } from "@/lib/emails";
 import { readTextWithLimit } from "@/lib/security/request-size";
 import { shouldCreditAffiliateCommission } from "@/lib/stripe-mode";
@@ -203,6 +203,42 @@ export async function POST(req: Request) {
       }
       return null;
     }
+  }
+
+  // Token pack refunded or charged back: take the tokens back (anti-abuse).
+  if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
+    try {
+      let paymentIntentId: string | null = null;
+      let returnedCents = 0;
+      if (event.type === "charge.refunded") {
+        const charge = event.data.object as Stripe.Charge;
+        const previous = (event.data.previous_attributes as { amount_refunded?: number } | undefined)?.amount_refunded ?? 0;
+        paymentIntentId = typeof charge.payment_intent === "string" ? charge.payment_intent : (charge.payment_intent?.id ?? null);
+        returnedCents = Math.max(0, (charge.amount_refunded ?? 0) - previous);
+      } else {
+        const dispute = event.data.object as Stripe.Dispute;
+        paymentIntentId =
+          typeof dispute.payment_intent === "string" ? dispute.payment_intent : (dispute.payment_intent?.id ?? null);
+        returnedCents = dispute.amount ?? 0;
+      }
+      const result = await reverseCreditPurchase(
+        stripe,
+        paymentIntentId,
+        returnedCents,
+        event.type === "charge.refunded" ? "refund" : "dispute"
+      );
+      if (result) {
+        await logAdminEvent("warn", "token pack reversed", {
+          eventType: event.type,
+          paymentIntentId,
+          removedTokens: result.removed,
+        });
+      }
+    } catch (e) {
+      console.error("[stripe webhook] credit reversal failed:", e instanceof Error ? e.message : "unknown");
+      return NextResponse.json({ error: "Could not reverse credits." }, { status: 500 });
+    }
+    return null;
   }
 
   if (event.type === "checkout.session.completed") {
