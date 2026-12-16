@@ -109,6 +109,24 @@ export function AccountSection() {
 
   return (
     <div>
+      {!user.twoFactorEnabled ? (
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/40 dark:bg-amber-950/30">
+          <div>
+            <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">Protect your account with two-step verification</p>
+            <p className="mt-0.5 text-sm text-amber-800 dark:text-amber-200/80">
+              If someone gets your password, they still can&apos;t sign in without your phone or authenticator app.
+            </p>
+          </div>
+          <button
+            type="button"
+            className={primaryButtonClass}
+            onClick={() => clerk.openUserProfile({ appearance: clerkAppearance(theme) })}
+          >
+            Turn on
+          </button>
+        </div>
+      ) : null}
+
       <SectionTitle>Profile</SectionTitle>
       {notice ? <Notice kind={notice.kind}>{notice.text}</Notice> : null}
 

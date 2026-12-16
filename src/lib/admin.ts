@@ -65,20 +65,40 @@ export function isClerkAdminEmail(email: string | undefined | null): boolean {
   return email.trim().toLowerCase() === allowed.replace(/^["']|["']$/g, "");
 }
 
-/** User id match, or optional CLERK_ADMIN_EMAIL match for signed-in user. */
+/**
+ * Admins must have two-step verification on. Admin access can change plans,
+ * grant credits and read logs, so a stolen password alone must not be enough.
+ * Opt out only for emergencies with ADMIN_REQUIRE_2FA=false.
+ */
+function adminNeeds2fa(): boolean {
+  return process.env.ADMIN_REQUIRE_2FA?.trim().toLowerCase() !== "false";
+}
+
+/** User id match, or optional CLERK_ADMIN_EMAIL match for signed-in user — plus 2FA. */
 export async function resolveIsClerkAdmin(userId: string | undefined): Promise<boolean> {
   if (!userId) {
     return false;
   }
-  if (isClerkAdminUser(userId)) {
-    return true;
-  }
   const user = await currentUser();
-  // Only the PRIMARY email, and only if Clerk has verified it — otherwise
-  // anyone who could add an unverified address could claim admin.
-  const primary = user?.primaryEmailAddress;
-  if (!primary || primary.verification?.status !== "verified") {
+  if (!user || user.id !== userId) {
     return false;
   }
-  return isClerkAdminEmail(primary.emailAddress);
+
+  let isAdmin = isClerkAdminUser(userId);
+  if (!isAdmin) {
+    // Only the PRIMARY email, and only if Clerk has verified it — otherwise
+    // anyone who could add an unverified address could claim admin.
+    const primary = user.primaryEmailAddress;
+    isAdmin =
+      Boolean(primary) &&
+      primary!.verification?.status === "verified" &&
+      isClerkAdminEmail(primary!.emailAddress);
+  }
+  if (!isAdmin) return false;
+
+  if (adminNeeds2fa() && !user.twoFactorEnabled) {
+    console.warn("[admin] admin access refused: two-step verification is off", { userId });
+    return false;
+  }
+  return true;
 }
