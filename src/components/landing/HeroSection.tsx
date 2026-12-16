@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 export function HeroSection() {
   const { isSignedIn, isLoaded } = useUser();
   return (
-    <section className="relative px-4 pb-16 pt-12 sm:px-6 sm:pb-28 sm:pt-24 lg:pt-32">
+    <section className="relative px-4 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-24 lg:pt-28">
       <div className="mx-auto max-w-6xl text-center">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
@@ -22,27 +22,22 @@ export function HeroSection() {
           <span className="truncate">AI-powered captions for creators &amp; brands</span>
         </motion.p>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.05 }}
+        {/* Headline + subtitle render visible right away (no fade) so the page never looks blank while JS loads. */}
+        <h1
           className="mx-auto max-w-4xl text-[2rem] font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.08]"
         >
           <span className="text-zinc-900 dark:text-white">Free AI caption generator for </span>
           <span className="bg-gradient-to-r from-purple-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent dark:from-purple-400 dark:via-fuchsia-400 dark:to-violet-400">
             Instagram, TikTok &amp; LinkedIn
           </span>
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.12 }}
+        <p
           className="mx-auto mt-5 max-w-2xl text-base text-zinc-600 sm:mt-6 sm:text-xl dark:text-zinc-400"
         >
           Describe your post in a few words and get a ready-to-copy caption with hashtags in seconds. No account, no
           credit card.
-        </motion.p>
+        </p>
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
