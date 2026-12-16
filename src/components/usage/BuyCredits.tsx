@@ -14,6 +14,16 @@ export function BuyCredits({ onPurchased }: { onPurchased: () => void }) {
   const [loading, setLoading] = useState<CreditPackId | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
 
+  // "Buy more tokens" links go to …/usage#buy, but this section only renders
+  // after usage loads, so the browser's own jump misses it. Scroll here instead.
+  useEffect(() => {
+    if (window.location.hash !== "#buy") return;
+    const id = window.requestAnimationFrame(() => {
+      document.getElementById("buy")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const status = params.get("credits");
