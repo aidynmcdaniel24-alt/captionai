@@ -9,7 +9,7 @@ import { CONTACT_SUBJECT_OPTIONS, type ContactSubject } from "@/lib/contact-form
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support-contact";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type FieldErrors = {
   name?: string;
@@ -69,6 +69,16 @@ export function SupportPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  // ?subject=Feedback (from the profile menu) pre-selects the subject and jumps to the form.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("subject");
+    const match = CONTACT_SUBJECT_OPTIONS.find((s) => s.toLowerCase() === wanted?.toLowerCase());
+    if (!match) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- apply a URL preset after mount
+    setSubject(match);
+    document.getElementById("support-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -246,7 +256,7 @@ export function SupportPage() {
             ) : null}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+          <form id="support-form" onSubmit={handleSubmit} className="mt-6 scroll-mt-24 space-y-5" noValidate>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="support-name" className={labelClass}>

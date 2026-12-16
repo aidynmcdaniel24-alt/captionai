@@ -37,22 +37,18 @@ import {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ProfileMenu } from "@/components/ProfileMenu";
+import {
+  CAPTION_LANGUAGE_EVENT,
+  CAPTION_LANGUAGES,
+  readCaptionLanguage,
+} from "@/lib/caption-language";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 const PLATFORM_PLACEHOLDER = "e.g. Instagram, TikTok, LinkedIn";
 const TONE_PLACEHOLDER = "e.g. funny, professional, hype, inspirational";
 
-const LANGUAGES = [
-  "English",
-  "Spanish",
-  "French",
-  "German",
-  "Portuguese",
-  "Italian",
-  "Japanese",
-  "Korean",
-];
+const LANGUAGES = CAPTION_LANGUAGES;
 
 const DASHBOARD_TABS = [
   ["captions", "Captions", "free"],
@@ -163,6 +159,15 @@ export function DashboardPageClient() {
   const [platform, setPlatform] = useState("");
   const [tone, setTone] = useState("");
   const [language, setLanguage] = useState("English");
+  // Use the default caption language from the profile menu (and follow changes).
+  useEffect(() => {
+    const saved = readCaptionLanguage();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read a saved browser preference after mount
+    if (saved) setLanguage(saved);
+    const onChange = (e: Event) => setLanguage((e as CustomEvent<string>).detail);
+    window.addEventListener(CAPTION_LANGUAGE_EVENT, onChange);
+    return () => window.removeEventListener(CAPTION_LANGUAGE_EVENT, onChange);
+  }, []);
   const [captions, setCaptions] = useState<string[]>([]);
   const [emojiPerCaption, setEmojiPerCaption] = useState<string[][]>([]);
   const [historyId, setHistoryId] = useState<string | null>(null);

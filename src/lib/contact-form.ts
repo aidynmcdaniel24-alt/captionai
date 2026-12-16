@@ -4,6 +4,7 @@ export const CONTACT_SUBJECT_OPTIONS = [
   "Billing Issue",
   "Feature Request",
   "Account Issue",
+  "Feedback",
 ] as const;
 
 export type ContactSubject = (typeof CONTACT_SUBJECT_OPTIONS)[number];
