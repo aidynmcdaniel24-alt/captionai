@@ -67,7 +67,7 @@ export function AboutPage() {
               transition={{ duration: 0.45 }}
               className="text-xs font-semibold uppercase tracking-[0.2em] text-purple-600 dark:text-purple-400"
             >
-              The founder story
+              Why it exists
             </motion.p>
             <motion.h2
               id="story"
@@ -77,7 +77,7 @@ export function AboutPage() {
               transition={{ duration: 0.45, delay: 0.05 }}
               className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white"
             >
-              It started with one caption rewritten five times
+              The caption shouldn&apos;t be the hard part
             </motion.h2>
             <motion.div
               initial={{ opacity: 0, y: 16 }}
@@ -87,30 +87,22 @@ export function AboutPage() {
               className="mt-5 space-y-5 text-[17px] leading-relaxed text-zinc-700 dark:text-zinc-300"
             >
               <p>
-                CaptionAI didn&apos;t start as a company — it started as a frustration. Our founder was
-                running social for a small brand, juggling Instagram, TikTok, and LinkedIn at once,
-                and kept hitting the same wall: the content was done, the photo was good, and then
-                the cursor just sat there blinking in an empty caption box.
+                The post is ready and the photo is good. Then you open the caption box and nothing comes
+                out. Writing the caption can take longer than making the post, and doing it again for
+                every platform makes it worse.
               </p>
               <p>
-                After spending an hour rewriting the same Instagram caption five different ways — and
-                still hating all five — the question became impossible to ignore:{" "}
-                <em>why am I doing this by hand?</em> The tools that existed didn&apos;t help. They
-                spat out generic, lifeless lines that sounded like every other brand on the internet,
-                stuffed with hashtags no human would ever type.
+                Generic AI tools don&apos;t fix that on their own. They tend to give you the same polished,
+                lifeless lines everyone else gets, with a pile of hashtags at the end.
               </p>
               <p>
-                So we built the thing we actually wanted: a generator that learns voice, tone, and
-                the unwritten rules of each platform — captions that feel like a real person wrote
-                them at midnight on their phone, not a SaaS bot reading a marketing playbook. The
-                first version was a weekend project. The reaction from friends and fellow creators
-                made it clear it needed to be more than that.
+                CaptionAI is built only for captions. You describe the post, pick a platform and a tone,
+                and get several different options to choose from. Each one is written for that platform
+                and scored on its hook, emotion, call to action, platform fit, and originality.
               </p>
               <p>
-                Today, CaptionAI is made for Instagram creators, TikTok content makers, LinkedIn
-                thought leaders, small businesses, and founders who&apos;d rather ship work than
-                agonize over a caption box. The frustration that started it all is still the thing we
-                fight every single day.
+                It&apos;s made for creators, small businesses, and anyone who would rather be making
+                things than staring at an empty caption box.
               </p>
             </motion.div>
           </div>
@@ -210,63 +202,19 @@ export function AboutPage() {
               className="text-center"
             >
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-purple-600 dark:text-purple-400">
-                The people behind it
+                Who you&apos;re dealing with
               </p>
               <h2
                 id="team"
                 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white"
               >
-                A small team that ships
+                Small and independent
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                CaptionAI is small and independent. That means a fast feedback loop and direct access:
-                when you message us, you reach the people actually building the product.
+                CaptionAI isn&apos;t a big company. When you message support, your note goes straight to the
+                people building the product, and feedback shapes what gets fixed next.
               </p>
             </motion.div>
-
-            <motion.ul
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: "-60px" }}
-              variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } }}
-              className="mt-10 grid gap-4 sm:grid-cols-3"
-            >
-              {[
-                {
-                  name: "Founder & CEO",
-                  role: "Product & creator strategy",
-                  blurb: "Ran social for a small brand, got tired of the caption box, and built the fix.",
-                  initials: "C",
-                },
-                {
-                  name: "Engineering",
-                  role: "Models & platform",
-                  blurb: "Makes the AI fast, reliable, and tuned to sound human across every platform.",
-                  initials: "E",
-                },
-                {
-                  name: "Content & Community",
-                  role: "Voice & support",
-                  blurb: "Keeps captions sounding real and makes sure every creator gets answers.",
-                  initials: "C",
-                },
-              ].map((m) => (
-                <motion.li
-                  key={m.name}
-                  variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.45 } } }}
-                  className="rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60"
-                >
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-fuchsia-600 text-xl font-bold text-white">
-                    {m.initials}
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-white">{m.name}</h3>
-                  <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-purple-600 dark:text-purple-400">
-                    {m.role}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{m.blurb}</p>
-                </motion.li>
-              ))}
-            </motion.ul>
           </div>
         </section>
 
