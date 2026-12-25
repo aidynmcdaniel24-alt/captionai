@@ -33,6 +33,7 @@ export function AccountSection() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [savingEmails, setSavingEmails] = useState(false);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [sessions, setSessions] = useState<SessionWithActivitiesResource[] | null>(null);
 
@@ -71,6 +72,19 @@ export function AccountSection() {
       setNotice({ kind: "error", text: "Couldn't save your name. Try again." });
     }
     setSaving(false);
+  };
+
+  const scoreEmailsOn = user.unsafeMetadata?.scoreEmails !== false;
+
+  const toggleScoreEmails = async () => {
+    setNotice(null);
+    setSavingEmails(true);
+    try {
+      await user.update({ unsafeMetadata: { ...user.unsafeMetadata, scoreEmails: !scoreEmailsOn } });
+    } catch {
+      setNotice({ kind: "error", text: "Couldn't change your email setting. Try again." });
+    }
+    setSavingEmails(false);
   };
 
   const onPhoto = async (file: File | undefined) => {
@@ -185,6 +199,27 @@ export function AccountSection() {
           Manage
         </button>
       </Row>
+
+      <div id="emails" className="scroll-mt-24">
+        <Row label="Score emails" hint="Get an email when a caption scores 80 or more. At most one a day.">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={scoreEmailsOn}
+            aria-label="Score emails"
+            disabled={savingEmails}
+            onClick={() => void toggleScoreEmails()}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-50 ${
+              scoreEmailsOn ? "bg-purple-600" : "bg-zinc-300 dark:bg-zinc-700"
+            }`}
+          >
+            <span
+              aria-hidden
+              className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${scoreEmailsOn ? "translate-x-[22px]" : "translate-x-0.5"}`}
+            />
+          </button>
+        </Row>
+      </div>
 
       <SectionTitle description="Devices that are signed in to your CaptionAI account.">Where you&apos;re logged in</SectionTitle>
       <div className="mt-3 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">

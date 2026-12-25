@@ -82,6 +82,8 @@ export async function maybeSendHighScoreEmail(params: {
 
     const client = await clerkClient();
     const user = await client.users.getUser(userId);
+    // Turned off by the user in Settings → Account.
+    if (user.unsafeMetadata?.scoreEmails === false) return;
     const primaryId = user.primaryEmailAddressId;
     const email =
       user.emailAddresses.find((e) => e.id === primaryId)?.emailAddress ??
@@ -96,7 +98,6 @@ export async function maybeSendHighScoreEmail(params: {
       caption: winner.caption,
       platform,
       breakdown: winner.score.breakdown,
-      explanation: winner.score.explanation,
     });
 
     if (!send.ok) {
