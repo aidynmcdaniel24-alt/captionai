@@ -61,8 +61,7 @@ function SuccessContent() {
         <p className="text-sm font-medium uppercase tracking-widest text-emerald-400">Payment successful</p>
         <h1 className="mt-3 text-3xl font-semibold">Welcome to Pro</h1>
         <p className="mt-4 text-zinc-300">
-          Your subscription payment went through. Stripe can email you a receipt automatically (turn this on under Stripe
-          Dashboard → Settings → Customer emails).
+          Your subscription payment went through. Your receipt will be emailed to you.
         </p>
 
         {syncStatus === "waiting" ? (
