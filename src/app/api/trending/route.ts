@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CATEGORIES = [
-  { key: "viral", label: "Viral right now", icon: "🔥" },
+  { key: "viral", label: "Viral-style ideas", icon: "🔥" },
   { key: "seasonal", label: "Seasonal trends", icon: "📅" },
   { key: "business", label: "Business trends", icon: "💼" },
   { key: "entertainment", label: "Entertainment trends", icon: "🎬" },
@@ -63,7 +63,7 @@ function fallbackTopics(platform: string): TrendingResponse {
     categories: [
       {
         key: "viral",
-        label: "Viral right now",
+        label: "Viral-style ideas",
         icon: "🔥",
         topics: [
           "AI tools that changed my workflow",

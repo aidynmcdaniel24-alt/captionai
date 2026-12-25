@@ -1,10 +1,26 @@
 import { NextResponse } from "next/server";
+import type Stripe from "stripe";
 import { RATE_LIMITS, rateLimitByUser, requireUser } from "@/lib/security/api-guard";
 import { getStripe } from "@/lib/stripe";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/** Refunded cents for a token-pack checkout. Null when Stripe can't be reached. */
+async function refundedCents(stripe: Stripe, sessionId: string): Promise<number | null> {
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["payment_intent.latest_charge"],
+    });
+    const intent = session.payment_intent;
+    const charge = intent && typeof intent !== "string" ? intent.latest_charge : null;
+    return charge && typeof charge !== "string" ? charge.amount_refunded : 0;
+  } catch (error) {
+    console.error("[billing/invoices] refund lookup failed:", error instanceof Error ? error.message : "unknown");
+    return null;
+  }
+}
 
 /**
  * Settings → Billing: the user's recent Stripe invoices (subscription) and
@@ -28,15 +44,18 @@ export async function GET(req: Request) {
       .limit(24),
   ]);
 
-  const purchases = (packs ?? []).map((p) => ({
-    id: p.stripe_session_id as string,
-    date: p.created_at as string,
-    tokens: p.tokens as number,
-    amountCents: p.amount_cents as number,
-  }));
+  const stripe = getStripe();
+  const purchases = await Promise.all(
+    (packs ?? []).map(async (p) => ({
+      id: p.stripe_session_id as string,
+      date: p.created_at as string,
+      tokens: p.tokens as number,
+      amountCents: p.amount_cents as number,
+      refundedCents: stripe ? await refundedCents(stripe, p.stripe_session_id as string) : null,
+    }))
+  );
 
   const customerId = (sub?.stripe_customer_id as string | null | undefined)?.trim();
-  const stripe = getStripe();
   if (!customerId || !stripe) {
     return NextResponse.json({ invoices: [], purchases });
   }

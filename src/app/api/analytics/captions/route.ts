@@ -102,7 +102,7 @@ function buildInsights(args: {
   const topTone = tones[0]?.name;
   if (topTone) {
     insights.push(
-      `Your captions score highest with a ${topTone.toLowerCase()} tone — keep using it!`
+      `Your most used tone is ${topTone.toLowerCase()} — try a different one now and then to compare.`
     );
   }
 
@@ -120,15 +120,21 @@ function buildInsights(args: {
   return insights.slice(0, 3);
 }
 
+/** Counts values ignoring case, so "TikTok" and "tiktok" are one entry. Shows the most common spelling. */
 function countBy(rows: HistoryRow[], key: keyof HistoryRow): CountedItem[] {
-  const map = new Map<string, number>();
+  const groups = new Map<string, Map<string, number>>();
   for (const row of rows) {
     const raw = row[key];
-    const name = (typeof raw === "string" ? raw : "")?.trim() || "Unspecified";
-    map.set(name, (map.get(name) ?? 0) + 1);
+    const name = (typeof raw === "string" ? raw : "").trim() || "Unspecified";
+    const spellings = groups.get(name.toLowerCase()) ?? new Map<string, number>();
+    spellings.set(name, (spellings.get(name) ?? 0) + 1);
+    groups.set(name.toLowerCase(), spellings);
   }
-  return Array.from(map.entries())
-    .map(([name, value]) => ({ name, value }))
+  return Array.from(groups.values())
+    .map((spellings) => {
+      const sorted = Array.from(spellings.entries()).sort((a, b) => b[1] - a[1]);
+      return { name: sorted[0][0], value: sorted.reduce((sum, [, n]) => sum + n, 0) };
+    })
     .sort((a, b) => b.value - a.value)
     .slice(0, 10);
 }

@@ -22,7 +22,12 @@ type Invoice = {
   hostedUrl: string | null;
 };
 
-type Purchase = { id: string; date: string; tokens: number; amountCents: number };
+type Purchase = { id: string; date: string; tokens: number; amountCents: number; refundedCents?: number | null };
+
+function purchaseStatus(p: Purchase): string {
+  if (!p.refundedCents) return "Paid";
+  return p.refundedCents >= p.amountCents ? "Refunded" : "Partly refunded";
+}
 
 const PLAN_TITLE = { free: "Free plan", pro: "Pro plan", annual: "Annual plan" } as const;
 
@@ -189,7 +194,7 @@ export function BillingSection() {
                     <td className="px-3 py-2.5">{longDate(p.date)}</td>
                     <td className="px-3 py-2.5">{p.tokens.toLocaleString()} tokens</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{formatUsd(p.amountCents)}</td>
-                    <td className="px-3 py-2.5">Paid</td>
+                    <td className="px-3 py-2.5">{purchaseStatus(p)}</td>
                     <td className="px-3 py-2.5 text-zinc-500 dark:text-zinc-400">—</td>
                   </tr>
                 ))}

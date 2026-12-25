@@ -1568,10 +1568,11 @@ export function DashboardPageClient() {
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
               <div className="min-w-0">
                 <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">
-                  Trending right now
+                  Trend-style topic ideas
                 </h2>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  Tap any chip to drop it into your topic field and switch to Captions.
+                  Suggested by AI for the season and platform, not live trend data. Tap one to use it as your
+                  topic.
                   {trendingGeneratedAt ? (
                     <>
                       {" "}
