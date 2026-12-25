@@ -6,7 +6,7 @@ import { PLAN_LIMITS } from "@/lib/tokens-shared";
 const tokens = (n: number) => n.toLocaleString("en-US");
 
 const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "https://captionai.app";
+  process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "https://captionai-phi.vercel.app";
 
 type SendOpts = {
   to: string;

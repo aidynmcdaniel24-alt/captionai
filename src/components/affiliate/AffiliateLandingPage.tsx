@@ -73,9 +73,8 @@ function HeroSection({ onEnroll, signedIn }: { onEnroll: () => void; signedIn: b
           transition={{ duration: 0.5, delay: 0.1 }}
           className="mx-auto mt-5 max-w-2xl text-base text-zinc-600 sm:text-lg dark:text-zinc-400"
         >
-          Share CaptionAI with creators who hate writing captions. Every time someone you refer
-          upgrades to Pro, you earn <strong>20%</strong> of their payment — recurring on every
-          renewal.
+          Share CaptionAI with creators who hate writing captions. When someone you refer upgrades,
+          you earn <strong>20%</strong> of their first payment.
         </motion.p>
 
         <motion.div
@@ -116,7 +115,7 @@ function HeroSection({ onEnroll, signedIn }: { onEnroll: () => void; signedIn: b
         >
           {[
             { label: "Commission", value: "20%" },
-            { label: "Cookie window", value: "30 days" },
+            { label: "Per annual signup", value: "$15.80" },
             { label: "Min. payout", value: "$10" },
             { label: "Payout speed", value: "3–5 days" },
           ].map((s) => (
@@ -146,12 +145,12 @@ function HowItWorks() {
     {
       n: "02",
       title: "A friend signs up",
-      body: "When someone clicks your link, we attribute them to you for the next 30 days — even if they don't upgrade right away.",
+      body: "When someone signs up through your link, they count as your referral, even if they don't upgrade right away.",
     },
     {
       n: "03",
       title: "You earn 20%",
-      body: "Every time they pay for Pro, you earn 20% of the payment. That's $1.80 per $9 monthly and $15.80 per $79 annual.",
+      body: "When they upgrade, you earn 20% of their first payment. That's $1.80 for $9 monthly or $15.80 for $79 annual.",
     },
   ];
 
@@ -201,8 +200,7 @@ function EarningsCalculator() {
   const [referrals, setReferrals] = useState(20);
   const [plan, setPlan] = useState<"monthly" | "annual">("monthly");
   const commission = plan === "monthly" ? MONTHLY_COMMISSION : ANNUAL_COMMISSION;
-  const monthly = plan === "monthly" ? referrals * commission : (referrals * commission) / 12;
-  const yearly = plan === "monthly" ? referrals * commission * 12 : referrals * commission;
+  const total = referrals * commission;
 
   return (
     <section id="calculator" className="px-4 py-16 sm:px-6 sm:py-24">
@@ -210,7 +208,7 @@ function EarningsCalculator() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">Earnings calculator</h2>
           <p className="mt-3 text-base text-zinc-600 dark:text-zinc-400">
-            See what you could earn with a small audience. Yes, it&apos;s real.
+            See what your referrals could add up to.
           </p>
         </div>
 
@@ -219,7 +217,7 @@ function EarningsCalculator() {
             <div>
               <div className="flex items-center justify-between gap-3">
                 <label htmlFor="referrals" className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-                  Active Pro referrals
+                  Paying referrals
                 </label>
                 <span className="rounded-full bg-purple-600 px-3 py-1 text-sm font-bold text-white">
                   {referrals}
@@ -233,7 +231,7 @@ function EarningsCalculator() {
                 value={referrals}
                 onChange={(e) => setReferrals(Number(e.target.value))}
                 className="mt-3 w-full accent-purple-600"
-                aria-label="Number of active Pro referrals"
+                aria-label="Number of paying referrals"
               />
               <div className="mt-1 flex justify-between text-[11px] uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
                 <span>1</span>
@@ -264,28 +262,18 @@ function EarningsCalculator() {
               ))}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-zinc-200 bg-white px-5 py-5 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
-                <p className="text-xs uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
-                  Estimated monthly
-                </p>
-                <p className="mt-1 text-3xl font-bold text-zinc-900 dark:text-white">
-                  ${monthly.toFixed(2)}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-emerald-300/60 bg-white px-5 py-5 text-center shadow-sm dark:border-emerald-500/30 dark:bg-zinc-900/60">
-                <p className="text-xs uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
-                  Estimated yearly
-                </p>
-                <p className="mt-1 text-3xl font-bold text-emerald-700 dark:text-emerald-300">
-                  ${yearly.toFixed(2)}
-                </p>
-              </div>
+            <div className="rounded-2xl border border-emerald-300/60 bg-white px-5 py-5 text-center shadow-sm dark:border-emerald-500/30 dark:bg-zinc-900/60">
+              <p className="text-xs uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+                Estimated total
+              </p>
+              <p className="mt-1 text-3xl font-bold text-emerald-700 dark:text-emerald-300">
+                ${total.toFixed(2)}
+              </p>
             </div>
 
             <p className="text-xs text-zinc-500 dark:text-zinc-500">
-              Estimates assume all referrals stay active. Real-world payouts depend on retention
-              and Stripe processing fees.
+              One-time commission on each referral&apos;s first payment. This is an example, not a promise of
+              earnings.
             </p>
           </div>
         </div>
@@ -329,7 +317,7 @@ function PaymentInfo() {
 const FAQS: { q: string; a: string }[] = [
   {
     q: "How much do I earn?",
-    a: "You earn 20% of every paid referral — about $1.80 per $9 monthly Pro and $15.80 per $79 annual Pro. Commissions recur for as long as your referral stays a Pro subscriber.",
+    a: "You earn 20% of each referral's first payment: $1.80 for $9 monthly Pro or $15.80 for $79 annual Pro. Renewals and token packs don't earn commission.",
   },
   {
     q: "Who can join?",
@@ -337,7 +325,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How does attribution work?",
-    a: "When someone clicks your tracking link, they're attributed to you for 30 days. If they upgrade to Pro within that window, you earn the commission on their first payment and all renewals.",
+    a: "When someone signs up through your tracking link, they're linked to you. When they upgrade, you earn the commission on their first payment.",
   },
   {
     q: "When do I get paid?",
@@ -349,7 +337,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can my commission be reversed?",
-    a: "Yes, in a few cases: if the original payment is refunded, charged back, or the subscription is canceled within the refund window. We'll always show you what's been credited and what's pending in your dashboard.",
+    a: "Yes, if the original payment is refunded or charged back. Canceling later doesn't affect commission you've already earned.",
   },
 ];
 

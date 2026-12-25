@@ -86,7 +86,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "upgrade-pro",
         q: "How do I upgrade to Pro?",
-        a: "Sign in, open your dashboard, and use the upgrade flow to subscribe with a card via Stripe. Once active, you’ll see Pro on your account and can generate captions without the free daily cap.",
+        a: "Sign in, open your dashboard, and use the upgrade flow to subscribe with a card via Stripe. Once active, you’ll see Pro on your account and get 3× the free token limits.",
       },
       {
         id: "payment-methods",
@@ -221,7 +221,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "delete-account",
         q: "How do I delete my account?",
-        a: `Contact us at ${SUPPORT_EMAIL} and we will delete your account and all associated data within 48 hours.`,
+        a: `Go to Settings → Your data and choose to delete your account. If you have a paid plan, cancel it first. If you get stuck, email ${SUPPORT_EMAIL} and we will help.`,
       },
       {
         id: "multiple-devices",
@@ -246,12 +246,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         id: "store-captions",
         q: "Does CaptionAI store my captions?",
-        a: "Yes, your generated captions are saved to your caption history so you can access them later. You can view your history at captionai.app/history and delete any entries you want.",
+        a: "Yes, your generated captions are saved to your caption history so you can access them later. Open History from your dashboard to view them and delete any entries you want.",
       },
       {
         id: "ai-model",
         q: "What AI model does CaptionAI use?",
-        a: "CaptionAI uses Groq with the LLaMA 3.3 70B model to generate captions. This is one of the fastest and most capable AI models available.",
+        a: "CaptionAI uses large open-weight AI models running on Groq, a service built for fast responses.",
       },
       {
         id: "slow-generation",

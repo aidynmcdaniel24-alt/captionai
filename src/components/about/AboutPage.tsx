@@ -4,40 +4,14 @@ import { FooterSection } from "@/components/landing/FooterSection";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-
-function formatNumber(n: number) {
-  return new Intl.NumberFormat("en-US").format(n);
-}
-
-function useCaptionCount() {
-  const [count, setCount] = useState<number | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/stats/captions", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (cancelled) return;
-        setCount(typeof data?.count === "number" ? data.count : 0);
-      })
-      .catch(() => {
-        if (!cancelled) setCount(0);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return count;
-}
+import { CAPTION_LANGUAGES } from "@/lib/caption-language";
+import { PLAN_LIMITS } from "@/lib/tokens-shared";
 
 export function AboutPage() {
-  const captionCount = useCaptionCount();
-  const displayCount = captionCount == null ? "…" : captionCount < 100 ? "Hundreds" : formatNumber(captionCount);
-
   const stats = [
-    { value: displayCount, label: "Captions generated" },
-    { value: "500+", label: "Creators using CaptionAI" },
-    { value: "30+ min", label: "Saved on every post" },
+    { value: PLAN_LIMITS.free.week.toLocaleString("en-US"), label: "Free tokens a week" },
+    { value: "3–7", label: "Options per caption" },
+    { value: String(CAPTION_LANGUAGES.length), label: "Languages" },
   ];
 
   return (
@@ -133,7 +107,7 @@ export function AboutPage() {
                 made it clear it needed to be more than that.
               </p>
               <p>
-                Today, CaptionAI is used by Instagram creators, TikTok content makers, LinkedIn
+                Today, CaptionAI is made for Instagram creators, TikTok content makers, LinkedIn
                 thought leaders, small businesses, and founders who&apos;d rather ship work than
                 agonize over a caption box. The frustration that started it all is still the thing we
                 fight every single day.
@@ -245,9 +219,8 @@ export function AboutPage() {
                 A small team that ships
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                We&apos;re a lean crew of creators, engineers, and writers who use CaptionAI every day
-                ourselves. Small team, fast feedback loop, and direct access — when you message us, you
-                reach the people actually building the product.
+                CaptionAI is small and independent. That means a fast feedback loop and direct access:
+                when you message us, you reach the people actually building the product.
               </p>
             </motion.div>
 

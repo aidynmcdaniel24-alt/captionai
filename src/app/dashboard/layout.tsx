@@ -4,7 +4,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Dashboard — AI Caption Studio",
   description:
-    "Generate Instagram, TikTok, and LinkedIn captions with our AI caption generator. Pick platform, tone, and get 3 captions instantly.",
+    "Generate Instagram, TikTok, and LinkedIn captions with our AI caption generator. Pick platform, tone, and get several captions to choose from.",
   path: "/dashboard",
   noIndex: true,
 });

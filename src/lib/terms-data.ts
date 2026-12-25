@@ -9,7 +9,7 @@ export type TermsSection = {
   blocks: TermsBlock[];
 };
 
-export const TERMS_LAST_UPDATED = "June 2026";
+export const TERMS_LAST_UPDATED = "December 2026";
 
 export const TERMS_SECTIONS: TermsSection[] = [
   {
@@ -80,7 +80,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     blocks: [
       {
         type: "paragraph",
-        text: "Subscription refunds are handled according to applicable law and our policies at checkout. Where required, you may cancel renewal through your billing portal; payments already processed may not be refundable except as stated at purchase or required by law.",
+        text: "We offer a 30-day money back guarantee: contact support within 30 days of your first subscription payment for a full refund. You can cancel renewal at any time through your billing portal and keep access until the end of the paid period. After 30 days, payments are not refundable except where required by law. If a token pack is refunded, the tokens from that pack are removed.",
       },
     ],
   },

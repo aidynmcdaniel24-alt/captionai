@@ -14,7 +14,7 @@ const STEPS = [
     icon: "🔗",
     n: "01",
     title: "Get your unique link",
-    body: "Sign up for free and instantly get a personal tracking link like captionai.com/r/yourcode. No application needed, no approval required.",
+    body: "Sign up for free and instantly get your own personal tracking link. No application needed, no approval required.",
   },
   {
     icon: "📣",
@@ -26,15 +26,15 @@ const STEPS = [
     icon: "💰",
     n: "03",
     title: "Earn 20% commission",
-    body: "When someone clicks your link and upgrades to Pro you earn $1.80 per month or $15.80 per year. Commissions stack as you refer more people.",
+    body: "When someone signs up through your link and upgrades, you earn 20% of their first payment: $1.80 for monthly or $15.80 for annual.",
   },
 ] as const;
 
 const COMMISSION_TIERS = [
-  { referrals: 10, monthly: 18, annual: 216 },
-  { referrals: 50, monthly: 90, annual: 1080 },
-  { referrals: 100, monthly: 180, annual: 2160 },
-  { referrals: 500, monthly: 900, annual: 10800 },
+  { referrals: 10, monthly: 18, annual: 158 },
+  { referrals: 50, monthly: 90, annual: 790 },
+  { referrals: 100, monthly: 180, annual: 1580 },
+  { referrals: 500, monthly: 900, annual: 7900 },
 ] as const;
 
 const PAYMENT_FACTS = [
@@ -66,11 +66,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is there a limit to how much I can earn?",
-    a: "No limit. The more people you refer, the more you earn — commissions stack with every new Pro subscriber you bring in.",
+    a: "No limit. The more people you refer, the more you earn: you get paid for every new subscriber you bring in.",
   },
   {
     q: "What if someone cancels?",
-    a: "Your commission is based on the first payment from each referral, so a later cancellation doesn't claw back what you've already earned.",
+    a: "Your commission is based on the first payment from each referral, so canceling later doesn't change it. If that first payment is refunded or charged back, the commission can be reversed.",
   },
   {
     q: "How do I track my referrals?",
@@ -147,8 +147,8 @@ function CalculatorSection() {
         >
           <div className="grid grid-cols-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-3.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white sm:text-xs">
             <span>Referrals</span>
-            <span className="text-right">Per month</span>
-            <span className="text-right">Per year</span>
+            <span className="text-right">All monthly</span>
+            <span className="text-right">All annual</span>
           </div>
           {COMMISSION_TIERS.map((tier, i) => (
             <div
@@ -161,17 +161,17 @@ function CalculatorSection() {
                 {tier.referrals} referrals
               </span>
               <span className="text-right font-bold text-purple-600 dark:text-purple-400">
-                ${tier.monthly.toLocaleString()}/mo
+                ${tier.monthly.toLocaleString()}
               </span>
               <span className="text-right font-bold text-emerald-600 dark:text-emerald-400">
-                ${tier.annual.toLocaleString()}/yr
+                ${tier.annual.toLocaleString()}
               </span>
             </div>
           ))}
         </motion.div>
 
         <p className="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-500">
-          Based on monthly Pro plan at $9/month. Annual plan pays $15.80 per referral.
+          One-time totals. You earn $1.80 per monthly referral or $15.80 per annual referral, on their first payment.
         </p>
       </div>
     </section>
@@ -280,7 +280,7 @@ function FinalCta() {
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 rounded-3xl border border-purple-300/60 bg-gradient-to-br from-purple-600 to-fuchsia-600 px-6 py-12 text-center text-white shadow-2xl shadow-purple-900/30 sm:px-12 sm:py-16">
         <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">Ready to start earning?</h2>
         <p className="max-w-md text-base opacity-90">
-          Join hundreds of creators already earning with CaptionAI.
+          Get your link in under a minute. No application needed.
         </p>
         <Link
           href="/affiliate"

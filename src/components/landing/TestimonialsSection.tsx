@@ -225,7 +225,7 @@ export function TestimonialsSection() {
           className="mx-auto max-w-2xl text-center"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-purple-600 dark:text-purple-400">
-            Loved by creators
+            Reviews
           </p>
           <h2
             id="testimonials-heading"
@@ -234,7 +234,9 @@ export function TestimonialsSection() {
             What users are saying
           </h2>
           <p className="mt-3 text-base text-zinc-600 sm:text-lg dark:text-zinc-400">
-            Real reactions from creators, marketers, and founders shipping content every day.
+            {hasTestimonials
+              ? "Reviews from people who use CaptionAI."
+              : "CaptionAI is new. Be one of the first to leave a review."}
           </p>
         </motion.div>
 

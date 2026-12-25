@@ -34,7 +34,7 @@ const steps = [
   },
   {
     title: "Click Generate",
-    detail: "Get 3 AI captions instantly — copy, favorite, or regenerate until one fits.",
+    detail: "Get several AI captions to choose from — copy, favorite, or regenerate until one fits.",
     icon: "✨",
   },
 ] as const;
