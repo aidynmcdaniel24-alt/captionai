@@ -1288,6 +1288,16 @@ export function DashboardPageClient() {
               />
             ) : null}
 
+            {captions.length > 0 && !historyId && !isLoading ? (
+              <p
+                className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100"
+                role="alert"
+              >
+                These captions couldn&apos;t be saved to History, and favorites won&apos;t save for them either. Copy the
+                ones you want to keep.
+              </p>
+            ) : null}
+
             {captions.length > 0 ? (
               <GeneratedCaptionsPanel
                 captions={captions}

@@ -1,8 +1,8 @@
 /**
  * Central plan-tier helpers. The app has three tiers:
- *   - free   : 200 daily tokens, 3 caption options, basic tools.
- *   - pro     ($9/mo)  : unlimited tokens, 5 caption options, Pro tools.
- *   - annual  ($79/yr) : everything in Pro + Elite quality, 7 caption options,
+ *   - free   : 100 tokens / 5 hours and 1,000 / week, 3 caption options, basic tools.
+ *   - pro     ($9/mo)  : 300 tokens / 5 hours and 3,000 / week, 5 caption options, Pro tools.
+ *   - annual  ($79/yr) : 600 tokens / 5 hours and 6,000 / week, everything in Pro + Elite quality, 7 caption options,
  *                        and the Annual-only tools (Hashtag Analyzer, Grader,
  *                        Competitor Analyzer, Calendar, Brand Tone Profiles).
  *

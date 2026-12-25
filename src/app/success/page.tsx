@@ -69,7 +69,7 @@ function SuccessContent() {
           <p className="mt-4 text-sm text-zinc-400">Activating your account…</p>
         ) : null}
         {syncStatus === "pro" ? (
-          <p className="mt-4 text-sm text-emerald-400">You are on Pro—unlimited captions are ready.</p>
+          <p className="mt-4 text-sm text-emerald-400">You are on Pro. Your higher token limits are ready.</p>
         ) : null}
         {syncStatus === "pending" ? (
           <p className="mt-4 text-sm text-amber-300">

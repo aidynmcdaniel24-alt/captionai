@@ -29,7 +29,7 @@ const ENTRIES: ChangelogEntry[] = [
     badge: "improved",
     title: "Pro plan + Affiliate program",
     items: [
-      "Launched the CaptionAI Pro plan — unlimited captions, Pro Boost, and the full creator toolkit.",
+      "Launched the CaptionAI Pro plan — higher limits, Pro Boost, and the full creator toolkit.",
       "Launched the affiliate program — earn 20% commission for every Pro signup you bring in.",
       "Added Stripe-managed billing with monthly and annual options ($9/mo or $79/yr).",
       "30-day money back guarantee added to every Pro purchase.",

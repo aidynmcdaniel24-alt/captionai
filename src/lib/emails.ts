@@ -1,5 +1,9 @@
 import "server-only";
 import { getGmailMailer, verifyGmailMailer } from "@/lib/gmail-mailer";
+import { PLAN_LIMITS } from "@/lib/tokens-shared";
+
+/** Token allowances quoted in emails, read from the real plan limits. */
+const tokens = (n: number) => n.toLocaleString("en-US");
 
 const APP_URL =
   process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "https://captionai.app";
@@ -101,8 +105,8 @@ export async function sendWelcomeEmail(to: string, firstName?: string) {
       </ol>
 
       <p style="font-size:15px;line-height:1.7;margin:0 0 14px;">
-        You get <b>5 free AI captions every day</b>. Posting daily? Pro unlocks unlimited
-        captions, the Viral Hook Library, caption scoring, and best-time-to-post insights.
+        You get <b>${tokens(PLAN_LIMITS.free.week)} free tokens every week</b>. Posting daily? Pro gives you
+        ${tokens(PLAN_LIMITS.pro.week)} a week, the Viral Hook Library, caption scoring, and best-time-to-post insights.
       </p>
 
       <p style="font-size:15px;line-height:1.7;margin:0;">
@@ -126,7 +130,7 @@ Thanks for signing up. Here's how to get going in 60 seconds:
 4. Pick a tone and tap "Generate captions"
 5. Copy your favorite and post it
 
-You get 5 free AI captions every day. Pro unlocks unlimited generations plus the
+You get ${tokens(PLAN_LIMITS.free.week)} free tokens every week. Pro gives you ${tokens(PLAN_LIMITS.pro.week)} a week plus the
 Viral Hook Library, caption scoring, and best-time-to-post insights.
 
 Welcome aboard,
@@ -269,6 +273,7 @@ export async function sendProUpgradeEmail(
       : opts.interval === "month"
         ? "Pro monthly"
         : "Pro";
+  const limits = opts.interval === "year" ? PLAN_LIMITS.annual : PLAN_LIMITS.pro;
 
   const html = shell(
     "You're now Pro ✨",
@@ -281,7 +286,7 @@ export async function sendProUpgradeEmail(
 
       <p style="font-size:15px;line-height:1.7;margin:0 0 8px;font-weight:600;">What you get with Pro:</p>
       <ul style="font-size:15px;line-height:1.8;padding-left:20px;margin:0 0 18px;">
-        <li><b>Unlimited captions</b> — no daily cap, ever.</li>
+        <li><b>${tokens(limits.week)} tokens a week</b> — up to ${tokens(limits.session)} every 5 hours.</li>
         <li><b>Pro Boost</b> — elite copywriting mode on every generation.</li>
         <li><b>Viral Hook Library</b> — proven openers you can remix in one click.</li>
         <li><b>Caption scoring</b> — see the hook / emotion / CTA / fit / originality breakdown.</li>
@@ -311,7 +316,7 @@ Hey ${name},
 Your ${planLabel} plan is active. Thanks for backing CaptionAI.
 
 What you get with Pro:
-- Unlimited captions
+- ${tokens(limits.week)} tokens a week (up to ${tokens(limits.session)} every 5 hours)
 - Pro Boost (elite copywriting mode)
 - Viral Hook Library
 - Caption scoring (hook / emotion / CTA / fit / originality)
@@ -327,7 +332,7 @@ Dashboard: ${dashboard}
 
   return sendTransactional({
     to,
-    subject: "You're now Pro! Welcome to unlimited captions ✨",
+    subject: "You're now Pro! Your higher limits are ready ✨",
     html,
     text,
   });

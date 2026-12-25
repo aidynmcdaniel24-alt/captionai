@@ -256,7 +256,7 @@ export function PricingPage() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="mx-auto mt-4 max-w-2xl text-base text-zinc-600 sm:text-lg dark:text-zinc-400"
             >
-              Start free. Upgrade when you&apos;re posting every day and need more daily tokens
+              Start free. Upgrade when you&apos;re posting every day and need more tokens
               and the full Pro toolkit.
             </motion.p>
             <div className="mt-6 flex flex-col items-center gap-3">
