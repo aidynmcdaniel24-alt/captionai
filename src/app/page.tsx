@@ -24,13 +24,13 @@ export const metadata: Metadata = {
     siteName: "CaptionAI",
     title,
     description,
-    images: [{ url: "/captionai-logo.png", alt: "CaptionAI — AI caption generator" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "CaptionAI — AI caption generator" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/captionai-logo.png"],
+    images: ["/og.png"],
   },
 };
 

@@ -4,6 +4,7 @@ import { SITE_URL as baseUrl } from "@/lib/site-url";
 const publicPaths = [
   "/",
   "/how-it-works",
+  "/affiliate",
   "/pricing",
   "/faq",
   "/about",

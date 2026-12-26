@@ -13,7 +13,7 @@ export const SEO_KEYWORDS = [
   "X captions",
 ] as const;
 
-const defaultOgImage = "/captionai-logo.png";
+const defaultOgImage = "/og.png";
 
 export function buildPageMetadata({
   title,
@@ -43,7 +43,7 @@ export function buildPageMetadata({
       siteName: "CaptionAI",
       title,
       description,
-      images: [{ url: defaultOgImage, alt: title }],
+      images: [{ url: defaultOgImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",

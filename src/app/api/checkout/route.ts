@@ -1,5 +1,6 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { isClerkAdminUser } from "@/lib/admin";
 import { getAppUrl } from "@/lib/get-app-url";
 import {
   RATE_LIMITS,
@@ -12,6 +13,7 @@ import {
   REQUEST_SIZE_LIMITS,
 } from "@/lib/security/request-size";
 import { getStripe } from "@/lib/stripe";
+import { CHECKOUT_PAUSED_MESSAGE, isCheckoutPaused } from "@/lib/stripe-mode";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -29,6 +31,10 @@ export async function POST(req: Request) {
 
   const rateLimited = rateLimitByUser(userId, "checkout:create", RATE_LIMITS.generalApi);
   if (rateLimited) return rateLimited;
+
+  if (isCheckoutPaused(isClerkAdminUser(userId))) {
+    return NextResponse.json({ error: CHECKOUT_PAUSED_MESSAGE, paused: true }, { status: 409 });
+  }
 
   let interval: "month" | "year" = "month";
   const bodyResult = await readJsonWithLimit<CheckoutBody>(req, REQUEST_SIZE_LIMITS.default);
